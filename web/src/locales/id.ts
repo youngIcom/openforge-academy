@@ -13,6 +13,7 @@ export const id: Record<TranslationKey, string> = {
   "nav.sync_error": "Sinkronisasi gagal (tersimpan lokal)",
   "nav.sign_out": "Keluar",
   "nav.sign_in": "Sinkron / Masuk",
+  "nav.support": "Dukungan",
 
   // Home Hero
   "hero.badge": "OpenForge Academy — Pembelajaran Interaktif Sumber Terbuka & Gratis",

@@ -12,6 +12,7 @@ export const en = {
   "nav.sync_error": "Cloud sync error (saved locally)",
   "nav.sign_out": "Sign out",
   "nav.sign_in": "Sync / Sign in",
+  "nav.support": "Support",
 
   // Home Hero
   "hero.badge": "OpenForge Academy — Free & Open-Source Interactive Learning",
