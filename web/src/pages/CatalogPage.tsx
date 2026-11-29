@@ -138,7 +138,7 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
             <option value="all">{t('catalog.all_courses')}</option>
             {curriculum.courses.map((co) => (
               <option key={co.id} value={co.id}>
-                {co.title}
+                {t(`course.${co.id}.title`) || co.title}
               </option>
             ))}
           </select>

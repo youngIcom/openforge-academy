@@ -8,12 +8,12 @@ interface LocaleContextValue {
   locale: Locale
   setLocale: (locale: Locale) => void
   toggleLocale: () => void
-  t: (key: TranslationKey, vars?: Record<string, string | number>) => string
+  t: (key: TranslationKey | string, vars?: Record<string, string | number>) => string
 }
 
 const STORAGE_KEY = 'mle_academy_locale'
 
-const translations: Record<Locale, Record<TranslationKey, string>> = {
+const translations: Record<Locale, Record<string, string>> = {
   en,
   id,
 }
@@ -48,7 +48,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     setLocaleState((prev) => (prev === 'en' ? 'id' : 'en'))
   }
 
-  const t = (key: TranslationKey, vars?: Record<string, string | number>): string => {
+  const t = (key: TranslationKey | string, vars?: Record<string, string | number>): string => {
     const table = translations[locale] || translations.en
     let str = table[key] ?? translations.en[key] ?? key
     if (vars) {

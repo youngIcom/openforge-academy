@@ -58,6 +58,16 @@ export const en = {
   "track.continue": "Continue Track",
   "track.start": "Start Track",
 
+  // Courses & Tracks Metadata
+  "course.deep-learning-andrew-ng.title": "Deep Learning Specialization (Andrew Ng)",
+  "course.deep-learning-andrew-ng.subtitle": "Core neural networks, regularization, ML project strategy, CNNs, and sequence models.",
+  "course.deep-learning-andrew-ng.level": "Beginner → Intermediate",
+  "course.ml-engineering.title": "Machine Learning & AI Engineering",
+  "course.ml-engineering.subtitle": "Production LLM/VLM systems: GPU hardware, SLURM orchestration, distributed training, and inference.",
+  "course.ml-engineering.level": "Intermediate → Advanced",
+  "track.deep-learning.title": "Deep Learning Specialization",
+  "track.deep-learning.subtitle": "Andrew Ng Deep Learning Specialization notes: Neural Nets, Tuning, Structuring, CNNs & RNNs.",
+
   // Catalog
   "catalog.title": "Curriculum Catalog",
   "catalog.bookmarks_title": "Bookmarked Lessons",

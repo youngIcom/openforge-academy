@@ -260,7 +260,7 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-lg border border-academy-accent/30 bg-academy-accent/10 px-2.5 py-1 text-xs font-semibold text-academy-accent">
                       <BookOpen className="h-3.5 w-3.5" />
-                      {course.level}
+                      {t(`course.${course.id}.level`) || course.level}
                     </span>
                     <span className="text-xs text-slate-400">
                       {t('courses.meta', {
@@ -272,8 +272,12 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-bold text-white">{course.title}</h3>
-                  <p className="text-xs text-slate-300 leading-relaxed">{course.subtitle}</p>
+                  <h3 className="text-lg font-bold text-white">
+                    {t(`course.${course.id}.title`) || course.title}
+                  </h3>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    {t(`course.${course.id}.subtitle`) || course.subtitle}
+                  </p>
                   <p className="text-[11px] text-slate-500">{course.attribution}</p>
                 </div>
 
@@ -375,12 +379,14 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
                   <div>
                     {selectedCourseId === 'all' && course && (
                       <p className="text-[11px] font-medium text-slate-500 mb-0.5">
-                        {course.title}
+                        {t(`course.${course.id}.title`) || course.title}
                       </p>
                     )}
-                    <h3 className="text-lg font-bold text-white">{track.title}</h3>
+                    <h3 className="text-lg font-bold text-white">
+                      {t(`track.${track.id}.title`) || track.title}
+                    </h3>
                     <p className="mt-1 text-xs text-slate-400 leading-relaxed">
-                      {track.subtitle}
+                      {t(`track.${track.id}.subtitle`) || track.subtitle}
                     </p>
                   </div>
                 </div>

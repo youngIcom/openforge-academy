@@ -59,6 +59,16 @@ export const id: Record<TranslationKey, string> = {
   "track.continue": "Lanjutkan Jalur",
   "track.start": "Mulai Jalur",
 
+  // Courses & Tracks Metadata
+  "course.deep-learning-andrew-ng.title": "Spesialisasi Deep Learning (Andrew Ng)",
+  "course.deep-learning-andrew-ng.subtitle": "Dasar jaringan saraf tiruan, regularisasi, strategi proyek ML, CNN, dan model sekuensial.",
+  "course.deep-learning-andrew-ng.level": "Pemula → Menengah",
+  "course.ml-engineering.title": "Machine Learning & AI Engineering",
+  "course.ml-engineering.subtitle": "Sistem LLM/VLM produksi: perangkat keras GPU, orkestrasi SLURM, pelatihan terdistribusi, dan inferensi.",
+  "course.ml-engineering.level": "Menengah → Mahir",
+  "track.deep-learning.title": "Spesialisasi Deep Learning",
+  "track.deep-learning.subtitle": "Catatan Spesialisasi Deep Learning Andrew Ng: Neural Nets, Tuning, Structuring, CNN & RNN.",
+
   // Catalog
   "catalog.title": "Katalog Kurikulum",
   "catalog.bookmarks_title": "Materi Tersimpan",
