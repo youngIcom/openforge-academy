@@ -114,6 +114,8 @@ export const en = {
   "lesson.prev": "Prev",
   "lesson.next": "Next Lesson",
   "lesson.meta": "Lesson {order} of {total}",
+  "lesson.id_fallback_notice": "Indonesian translation for this chapter is queued for Batch 2. Showing the English edition for now.",
+  "badge.id_ready": "ID",
   "lesson.completed": "Completed",
   "lesson.complete_and_next": "Complete & Next",
   "lesson.mark_complete": "Mark Complete",

@@ -1,3 +1,9 @@
+import {
+  LAB_TRANSLATIONS_ID,
+  QUIZ_TRANSLATIONS_ID,
+  SANDBOX_TRANSLATION_ID,
+} from './interactiveLabsId'
+
 export interface PythonLab {
   id: string
   title: string
@@ -1477,15 +1483,27 @@ export const TRACK_FALLBACK_QUIZZES: Record<string, QuizQuestion[]> = {
   ],
 }
 
-export function getLessonLab(slug: string, title: string): PythonLab {
+export function getLessonLab(
+  slug: string,
+  title: string,
+  locale: 'en' | 'id' = 'en'
+): PythonLab {
   if (CURATED_LABS[slug]) {
-    return CURATED_LABS[slug]
+    const lab = CURATED_LABS[slug]
+    const idMeta = locale === 'id' ? LAB_TRANSLATIONS_ID[lab.id] : undefined
+    return idMeta ? { ...lab, ...idMeta } : lab
   }
   return {
     id: `sandbox-${slug}`,
-    title: 'Interactive Python Scratchpad',
-    prompt: `Experiment with Python calculations, tensor math, or snippets while studying "${title}".`,
-    hint: 'Use `print(...)` to inspect intermediate calculations. Pure Python standard library modules (`math`, `statistics`, `json`) are ready immediately.',
+    title: locale === 'id' ? SANDBOX_TRANSLATION_ID.title : 'Interactive Python Scratchpad',
+    prompt:
+      locale === 'id'
+        ? SANDBOX_TRANSLATION_ID.prompt(title)
+        : `Experiment with Python calculations, tensor math, or snippets while studying "${title}".`,
+    hint:
+      locale === 'id'
+        ? SANDBOX_TRANSLATION_ID.hint
+        : 'Use `print(...)` to inspect intermediate calculations. Pure Python standard library modules (`math`, `statistics`, `json`) are ready immediately.',
     starterCode: `import math
 
 # Scratchpad for: ${title}
@@ -1508,8 +1526,18 @@ export function hasGradedLab(slug: string): boolean {
   return Boolean(CURATED_LABS[slug])
 }
 
-export function getLessonQuiz(slug: string, trackId: string): QuizQuestion[] {
-  return CURATED_QUIZZES[slug] ?? TRACK_FALLBACK_QUIZZES[trackId] ?? TRACK_FALLBACK_QUIZZES.foundations
+export function getLessonQuiz(
+  slug: string,
+  trackId: string,
+  locale: 'en' | 'id' = 'en'
+): QuizQuestion[] {
+  const base =
+    CURATED_QUIZZES[slug] ?? TRACK_FALLBACK_QUIZZES[trackId] ?? TRACK_FALLBACK_QUIZZES.foundations
+  if (locale !== 'id') return base
+  return base.map((q) => {
+    const tr = QUIZ_TRANSLATIONS_ID[q.id]
+    return tr ? { ...q, ...tr } : q
+  })
 }
 
 export function isCodespacesRecommended(trackId: string): boolean {

@@ -24,6 +24,9 @@ import {
   getCourseTracks,
   getLessonSummary,
   getTrackLessons,
+  localizeCourse,
+  localizeLesson,
+  localizeTrack,
 } from '../lib/curriculum'
 import { TRACK_ACCENTS, TRACK_ICONS } from '../lib/trackTheme'
 
@@ -45,16 +48,17 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
     getTrackStats,
     syncState,
   } = useProgress()
-  const { t } = useLocale()
+  const { locale, t } = useLocale()
   const [selectedCourseId, setSelectedCourseId] = useState<string>('all')
   const totalGradedLabs = Object.keys(CURATED_LABS).length
 
   const visibleTracks =
     selectedCourseId === 'all' ? curriculum.tracks : getCourseTracks(selectedCourseId)
 
-  const resumeLesson =
+  const rawResumeLesson =
     (lastVisitedSlug ? getLessonSummary(lastVisitedSlug) : undefined) ??
     curriculum.lessons[0]
+  const resumeLesson = localizeLesson(rawResumeLesson, locale)
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 space-y-10">
@@ -236,7 +240,8 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          {curriculum.courses.map((course) => {
+          {curriculum.courses.map((rawCourse) => {
+            const course = localizeCourse(rawCourse, locale)
             const courseLessons = curriculum.lessons.filter((l) => l.courseId === course.id)
             const completedInCourse = courseLessons.filter(
               (l) => lessons[l.slug]?.status === 'completed'
@@ -332,7 +337,10 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
             <h2 className="text-xl font-bold text-white">
               {selectedCourseId === 'all'
                 ? t('track_section.title')
-                : getCourse(selectedCourseId)?.title ?? t('track_section.title')}
+                : (() => {
+                    const c = getCourse(selectedCourseId)
+                    return c ? localizeCourse(c, locale).title : t('track_section.title')
+                  })()}
             </h2>
             <p className="text-sm text-slate-400">
               {t('track_section.desc')}
@@ -347,12 +355,14 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {visibleTracks.map((track) => {
+          {visibleTracks.map((rawTrack) => {
+            const track = localizeTrack(rawTrack, locale)
             const Icon = TRACK_ICONS[track.icon] ?? TRACK_ICONS.BookOpen
             const accent = TRACK_ACCENTS[track.accentColor] ?? TRACK_ACCENTS.sky
             const stats = getTrackStats(track.id)
             const firstLesson = getTrackLessons(track.id)[0]
-            const course = getCourse(track.courseId)
+            const rawCourse = getCourse(track.courseId)
+            const course = rawCourse ? localizeCourse(rawCourse, locale) : undefined
 
             return (
               <div

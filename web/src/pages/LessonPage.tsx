@@ -32,6 +32,8 @@ import {
   getTrack,
   getTrackLessons,
   curriculum,
+  localizeLesson,
+  localizeTrack,
 } from '../lib/curriculum'
 import { DIFFICULTY_STYLES, TRACK_ACCENTS, TRACK_ICONS } from '../lib/trackTheme'
 import type { LessonContent } from '../types/curriculum'
@@ -43,13 +45,19 @@ export function LessonPage() {
   const { slug = 'overview' } = useParams<{ slug: string }>()
   const location = useLocation()
   const navigate = useNavigate()
-  const { t } = useLocale()
+  const { locale, t } = useLocale()
 
-  const summary = getLessonSummary(slug)
-  const track = summary ? getTrack(summary.trackId) : undefined
-  const trackLessons = summary ? getTrackLessons(summary.trackId) : []
-  const prevLesson = summary?.prevSlug ? getLessonSummary(summary.prevSlug) : undefined
-  const nextLesson = summary?.nextSlug ? getLessonSummary(summary.nextSlug) : undefined
+  const rawSummary = getLessonSummary(slug)
+  const summary = rawSummary ? localizeLesson(rawSummary, locale) : undefined
+  const rawTrack = summary ? getTrack(summary.trackId) : undefined
+  const track = rawTrack ? localizeTrack(rawTrack, locale) : undefined
+  const trackLessons = summary
+    ? getTrackLessons(summary.trackId).map((l) => localizeLesson(l, locale))
+    : []
+  const rawPrevLesson = summary?.prevSlug ? getLessonSummary(summary.prevSlug) : undefined
+  const prevLesson = rawPrevLesson ? localizeLesson(rawPrevLesson, locale) : undefined
+  const rawNextLesson = summary?.nextSlug ? getLessonSummary(summary.nextSlug) : undefined
+  const nextLesson = rawNextLesson ? localizeLesson(rawNextLesson, locale) : undefined
 
   const {
     getLessonProgress,
@@ -90,7 +98,7 @@ export function LessonPage() {
     setError(null)
     recordVisit(slug)
 
-    fetchLessonContent(slug)
+    fetchLessonContent(slug, locale)
       .then((data) => {
         if (cancelled) return
         setContent(data)
@@ -105,7 +113,7 @@ export function LessonPage() {
     return () => {
       cancelled = true
     }
-  }, [slug, summary, recordVisit])
+  }, [slug, locale, rawSummary, recordVisit])
 
   useEffect(() => {
     if (loading || !content) return
@@ -382,6 +390,12 @@ export function LessonPage() {
           <h1 className="mb-6 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             {summary.title}
           </h1>
+
+          {locale === 'id' && !summary.hasIdTranslation && (
+            <div className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+              {t('lesson.id_fallback_notice')}
+            </div>
+          )}
 
           {loading ? (
             <div className="space-y-4 animate-pulse">

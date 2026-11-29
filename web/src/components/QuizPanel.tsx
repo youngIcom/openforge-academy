@@ -10,10 +10,10 @@ interface QuizPanelProps {
 }
 
 export function QuizPanel({ slug, trackId }: QuizPanelProps) {
-  const questions = getLessonQuiz(slug, trackId)
+  const { locale, t } = useLocale()
+  const questions = getLessonQuiz(slug, trackId, locale)
   const { getLessonProgress, saveQuizScore } = useProgress()
   const progress = getLessonProgress(slug)
-  const { t } = useLocale()
 
   const [selected, setSelected] = useState<Record<string, number>>({})
   const [submitted, setSubmitted] = useState(false)

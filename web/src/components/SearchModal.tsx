@@ -3,7 +3,7 @@ import { ArrowRight, CheckCircle2, Clock, Search, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useLocale } from '../context/LocaleContext'
 import { useProgress } from '../context/ProgressContext'
-import { curriculum, getTrack } from '../lib/curriculum'
+import { curriculum, getTrack, localizeLesson, localizeTrack } from '../lib/curriculum'
 
 interface SearchModalProps {
   open: boolean
@@ -15,7 +15,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const navigate = useNavigate()
   const { getLessonProgress } = useProgress()
-  const { t } = useLocale()
+  const { locale, t } = useLocale()
 
   useEffect(() => {
     if (open) {
@@ -32,10 +32,14 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
         const track = getTrack(lesson.trackId)
         const haystack = [
           lesson.title,
+          lesson.titleId ?? '',
           lesson.excerpt,
+          lesson.excerptId ?? '',
           lesson.sourcePath,
           track?.title ?? '',
+          track?.titleId ?? '',
           ...lesson.headings.map((h) => h.title),
+          ...(lesson.headingsId ?? []).map((h) => h.title),
         ]
           .join(' ')
           .toLowerCase()
@@ -91,8 +95,10 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
               {t('search.no_match', { query })}
             </div>
           ) : (
-            results.map((lesson) => {
-              const track = getTrack(lesson.trackId)
+            results.map((rawLesson) => {
+              const lesson = localizeLesson(rawLesson, locale)
+              const rawTrack = getTrack(lesson.trackId)
+              const track = rawTrack ? localizeTrack(rawTrack, locale) : undefined
               const progress = getLessonProgress(lesson.slug)
               return (
                 <button

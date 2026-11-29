@@ -14,7 +14,13 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useLocale } from '../context/LocaleContext'
 import { useProgress } from '../context/ProgressContext'
 import { hasGradedLab } from '../data/interactiveLabs'
-import { curriculum, getCourseTracks } from '../lib/curriculum'
+import {
+  curriculum,
+  getCourseTracks,
+  localizeCourse,
+  localizeLesson,
+  localizeTrack,
+} from '../lib/curriculum'
 import { DIFFICULTY_STYLES, TRACK_ACCENTS, TRACK_ICONS } from '../lib/trackTheme'
 import type { Difficulty } from '../types/curriculum'
 
@@ -35,7 +41,7 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
   const [query, setQuery] = useState('')
 
   const { getLessonProgress, toggleBookmark } = useProgress()
-  const { t } = useLocale()
+  const { locale, t } = useLocale()
 
   const activeStatusFilter = bookmarksOnly ? 'bookmarked' : statusFilter
   const availableTracks =
@@ -68,9 +74,12 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
           if (q) {
             const text = [
               lesson.title,
+              lesson.titleId ?? '',
               lesson.excerpt,
+              lesson.excerptId ?? '',
               lesson.sourcePath,
               ...lesson.headings.map((h) => h.title),
+              ...(lesson.headingsId ?? []).map((h) => h.title),
             ]
               .join(' ')
               .toLowerCase()
@@ -82,7 +91,7 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
         return { track, lessons }
       })
       .filter((group) => group.lessons.length > 0)
-  }, [selectedTrack, difficultyFilter, activeStatusFilter, query, getLessonProgress])
+  }, [selectedCourse, selectedTrack, difficultyFilter, activeStatusFilter, query, getLessonProgress])
 
   const totalMatching = filteredByTrack.reduce((acc, g) => acc + g.lessons.length, 0)
 
@@ -136,11 +145,14 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
             className="rounded-xl border border-academy-border bg-academy-bg px-3 py-2 text-sm text-slate-200 focus:border-academy-accent focus:outline-none"
           >
             <option value="all">{t('catalog.all_courses')}</option>
-            {curriculum.courses.map((co) => (
-              <option key={co.id} value={co.id}>
-                {t(`course.${co.id}.title`) || co.title}
-              </option>
-            ))}
+            {curriculum.courses.map((rawCo) => {
+              const co = localizeCourse(rawCo, locale)
+              return (
+                <option key={co.id} value={co.id}>
+                  {co.title}
+                </option>
+              )
+            })}
           </select>
 
           <div className="flex items-center gap-2">
@@ -156,11 +168,14 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
               className="w-full rounded-xl border border-academy-border bg-academy-bg px-3 py-2 text-sm text-slate-200 focus:border-academy-accent focus:outline-none"
             >
               <option value="all">{t('catalog.all_tracks')}</option>
-              {availableTracks.map((tr) => (
-                <option key={tr.id} value={tr.id}>
-                  Track {tr.order}: {tr.title}
-                </option>
-              ))}
+              {availableTracks.map((rawTr) => {
+                const tr = localizeTrack(rawTr, locale)
+                return (
+                  <option key={tr.id} value={tr.id}>
+                    Track {tr.order}: {tr.title}
+                  </option>
+                )
+              })}
             </select>
           </div>
 
@@ -226,7 +241,8 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
         </div>
       ) : (
         <div className="space-y-8">
-          {filteredByTrack.map(({ track, lessons }) => {
+          {filteredByTrack.map(({ track: rawTrack, lessons }) => {
+            const track = localizeTrack(rawTrack, locale)
             const Icon = TRACK_ICONS[track.icon] ?? TRACK_ICONS.BookOpen
             const accent = TRACK_ACCENTS[track.accentColor] ?? TRACK_ACCENTS.sky
 
@@ -243,7 +259,8 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
                 </div>
 
                 <div className="grid gap-3 md:grid-cols-2">
-                  {lessons.map((lesson) => {
+                  {lessons.map((rawLesson) => {
+                    const lesson = localizeLesson(rawLesson, locale)
                     const progress = getLessonProgress(lesson.slug)
                     const isCompleted = progress.status === 'completed'
                     const isInProgress = progress.status === 'in_progress'
@@ -325,6 +342,11 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
                               <span className="inline-flex items-center gap-1 rounded border border-indigo-500/30 bg-indigo-500/15 px-1.5 py-0.5 font-medium text-indigo-300">
                                 <Award className="h-3 w-3" />
                                 {t('catalog.quiz_score', { score: progress.quizScore })}
+                              </span>
+                            )}
+                            {lesson.hasIdTranslation && (
+                              <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 font-semibold text-cyan-300">
+                                🇮🇩 {t('badge.id_ready')}
                               </span>
                             )}
                           </div>

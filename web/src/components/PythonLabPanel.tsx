@@ -28,10 +28,10 @@ interface PythonLabPanelProps {
 }
 
 export function PythonLabPanel({ slug, lessonTitle, trackId }: PythonLabPanelProps) {
-  const lab = getLessonLab(slug, lessonTitle)
+  const { locale, t } = useLocale()
+  const lab = getLessonLab(slug, lessonTitle, locale)
   const { getLessonProgress, markLabComplete } = useProgress()
   const progress = getLessonProgress(slug)
-  const { t } = useLocale()
 
   const storageKey = `mle_academy_code_${slug}`
   const [code, setCode] = useState<string>(() => {

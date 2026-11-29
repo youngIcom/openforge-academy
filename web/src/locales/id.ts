@@ -115,6 +115,8 @@ export const id: Record<TranslationKey, string> = {
   "lesson.prev": "Sebelumnya",
   "lesson.next": "Materi Berikutnya",
   "lesson.meta": "Materi {order} dari {total}",
+  "lesson.id_fallback_notice": "Terjemahan Bahasa Indonesia untuk bab ini masuk antrean Batch 2. Sementara menampilkan versi asli Bahasa Inggris.",
+  "badge.id_ready": "ID",
   "lesson.completed": "Selesai",
   "lesson.complete_and_next": "Selesai & Lanjut",
   "lesson.mark_complete": "Tandai Selesai",

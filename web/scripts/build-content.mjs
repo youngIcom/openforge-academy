@@ -9,6 +9,7 @@ const WEB_ROOT = path.resolve(__dirname, '..')
 const REPO_ROOT = path.resolve(WEB_ROOT, '..')
 const ML_ENG_ROOT = path.join(REPO_ROOT, 'ml-engineering')
 const ANDREW_NG_ROOT = path.join(REPO_ROOT, 'Andrew-NG-Notes')
+const CONTENT_ID_DIR = path.join(REPO_ROOT, 'content-id')
 const GENERATED_DIR = path.join(WEB_ROOT, 'src', 'generated')
 const LESSONS_OUT_DIR = path.join(WEB_ROOT, 'public', 'content-lessons')
 const ASSETS_OUT_DIR = path.join(WEB_ROOT, 'public', 'content-assets')
@@ -18,9 +19,13 @@ const COURSE_DEFINITIONS = [
     id: 'deep-learning-andrew-ng',
     order: 1,
     title: 'Deep Learning Specialization (Andrew Ng)',
+    titleId: 'Spesialisasi Deep Learning (Andrew Ng)',
     subtitle:
       'Core neural networks, regularization, ML project strategy, CNNs, and sequence models.',
+    subtitleId:
+      'Dasar neural network, regularisasi, strategi proyek ML, CNN, dan sequence models.',
     level: 'Beginner → Intermediate',
+    levelId: 'Pemula → Menengah',
     attribution: 'Andrew Ng / DeepLearning.ai Notes (ashishpatel26/Andrew-NG-Notes)',
     repoUrl: 'https://github.com/ashishpatel26/Andrew-NG-Notes',
   },
@@ -28,9 +33,13 @@ const COURSE_DEFINITIONS = [
     id: 'ml-engineering',
     order: 2,
     title: 'Machine Learning & AI Engineering',
+    titleId: 'Machine Learning & AI Engineering',
     subtitle:
       'Production LLM/VLM systems: GPU hardware, SLURM orchestration, distributed training, and inference.',
+    subtitleId:
+      'Sistem LLM/VLM produksi: hardware GPU, orkestrasi SLURM, distributed training, dan inferensi.',
     level: 'Intermediate → Advanced',
+    levelId: 'Menengah → Mahir',
     attribution: 'Stas Bekman — Machine Learning Engineering Open Book',
     repoUrl: 'https://github.com/stas00/ml-engineering',
   },
@@ -42,7 +51,9 @@ const TRACK_DEFINITIONS = [
     courseId: 'ml-engineering',
     order: 1,
     title: 'Foundations & Strategy',
+    titleId: 'Fondasi & Strategi',
     subtitle: 'Big-picture ML engineering mindset, cloud selection, and GPU upgrade economics.',
+    subtitleId: 'Pola pikir ML engineering, pemilihan cloud, dan ekonomi upgrade GPU.',
     icon: 'Compass',
     accentColor: 'amber',
   },
@@ -51,8 +62,11 @@ const TRACK_DEFINITIONS = [
     courseId: 'ml-engineering',
     order: 2,
     title: 'Hardware & Infrastructure',
+    titleId: 'Hardware & Infrastruktur',
     subtitle:
       'Accelerators (NVIDIA/AMD), CPUs, memory hierarchy, storage I/O, and high-speed networking.',
+    subtitleId:
+      'Akselerator (NVIDIA/AMD), CPU, hierarki memori, I/O penyimpanan, dan jaringan berkecepatan tinggi.',
     icon: 'Cpu',
     accentColor: 'sky',
   },
@@ -61,7 +75,9 @@ const TRACK_DEFINITIONS = [
     courseId: 'ml-engineering',
     order: 3,
     title: 'Cluster Orchestration',
+    titleId: 'Orkestrasi Klaster',
     subtitle: 'SLURM administration, job launchers, cluster performance, and Kubernetes workflows.',
+    subtitleId: 'Administrasi SLURM, peluncur job, performa klaster, dan alur kerja Kubernetes.',
     icon: 'Server',
     accentColor: 'indigo',
   },
@@ -70,8 +86,11 @@ const TRACK_DEFINITIONS = [
     courseId: 'ml-engineering',
     order: 4,
     title: 'Model Training',
+    titleId: 'Pelatihan Model',
     subtitle:
       'Parallelism, dtypes, hyperparameters, fault tolerance, instabilities, and checkpoints.',
+    subtitleId:
+      'Paralelisme, dtype presisi, hyperparameter, toleransi kesalahan, instabilitas, dan checkpoint.',
     icon: 'Flame',
     accentColor: 'emerald',
   },
@@ -80,7 +99,9 @@ const TRACK_DEFINITIONS = [
     courseId: 'ml-engineering',
     order: 5,
     title: 'Model Inference',
+    titleId: 'Inferensi Model',
     subtitle: 'KV cache sizing, throughput vs. latency tradeoffs, and serving architectures.',
+    subtitleId: 'Ukuran KV cache, kompromi throughput vs. latensi, dan arsitektur serving.',
     icon: 'Zap',
     accentColor: 'yellow',
   },
@@ -89,7 +110,9 @@ const TRACK_DEFINITIONS = [
     courseId: 'ml-engineering',
     order: 6,
     title: 'Debugging & Testing',
+    titleId: 'Debugging & Pengujian',
     subtitle: 'PyTorch & NCCL troubleshooting, tiny synthetic models, and test automation.',
+    subtitleId: 'Troubleshooting PyTorch & NCCL, model sintetis kecil, dan otomasi pengujian.',
     icon: 'Bug',
     accentColor: 'rose',
   },
@@ -98,7 +121,9 @@ const TRACK_DEFINITIONS = [
     courseId: 'ml-engineering',
     order: 7,
     title: 'Resources & Appendices',
+    titleId: 'Sumber Daya & Lampiran',
     subtitle: 'Chronicles, lessons learned, contributors, and ebook build tooling.',
+    subtitleId: 'Kronik pelatihan, pelajaran penting, kontributor, dan alat pembuat ebook.',
     icon: 'BookOpen',
     accentColor: 'violet',
   },
@@ -107,8 +132,11 @@ const TRACK_DEFINITIONS = [
     courseId: 'deep-learning-andrew-ng',
     order: 8,
     title: 'Deep Learning Specialization',
+    titleId: 'Spesialisasi Deep Learning',
     subtitle:
       'Andrew Ng Deep Learning Specialization notes: Neural Nets, Tuning, Structuring, CNNs & RNNs.',
+    subtitleId:
+      'Catatan Spesialisasi Deep Learning Andrew Ng: Neural Net, Tuning, Strategi ML, CNN & RNN.',
     icon: 'Brain',
     accentColor: 'cyan',
   },
@@ -572,6 +600,11 @@ function ingestMlEngineering(copiedAssets, missingAssets) {
       title,
       courseId: 'ml-engineering',
       trackId,
+      relFilePath: item.relPath,
+      contentRoot: ML_ENG_ROOT,
+      repoBaseUrl,
+      githubBlobPrefix: null,
+      pathToSlug,
       sourcePath: `ml-engineering/${item.relPath}`,
       sourceUrl: `${repoBaseUrl}/blob/master/${item.relPath}`,
       sourceIndex,
@@ -638,6 +671,11 @@ function ingestAndrewNgNotes(copiedAssets, missingAssets) {
       title,
       courseId: 'deep-learning-andrew-ng',
       trackId: 'deep-learning',
+      relFilePath: ch.relPath,
+      contentRoot: ANDREW_NG_ROOT,
+      repoBaseUrl,
+      githubBlobPrefix,
+      pathToSlug,
       sourcePath: `Andrew-NG-Notes/${ch.relPath}`,
       sourceUrl: `${repoBaseUrl}/blob/master/${ch.relPath}`,
       sourceIndex: idx,
@@ -668,6 +706,7 @@ function main() {
   const courseGroups = [andrewNgLessons, mlEngLessons]
   const allLessons = []
   let globalOrder = 0
+  let translatedLessonsId = 0
 
   for (const group of courseGroups) {
     group.forEach((lesson, idx) => {
@@ -693,19 +732,66 @@ function main() {
         JSON.stringify(lessonPayload)
       )
 
+      // Check optional Indonesian Markdown translation at content-id/<slug>.md
+      let hasIdTranslation = false
+      let titleId
+      let excerptId
+      let headingsId
+      const idMdPath = path.join(CONTENT_ID_DIR, `${lesson.slug}.md`)
+      if (fs.existsSync(idMdPath)) {
+        const rawIdMd = fs.readFileSync(idMdPath, 'utf8')
+        titleId = extractTitle(rawIdMd, lesson.relFilePath)
+        excerptId = extractExcerpt(rawIdMd, lesson.excerpt)
+        const idBody = stripLeadingH1(rawIdMd)
+        const transformedIdMd = transformMarkdown({
+          markdown: idBody,
+          contentRoot: lesson.contentRoot,
+          repoBaseUrl: lesson.repoBaseUrl,
+          relFilePath: lesson.relFilePath,
+          pathToSlug: lesson.pathToSlug,
+          githubBlobPrefix: lesson.githubBlobPrefix,
+          copiedAssets,
+          missingAssets,
+        })
+        headingsId = extractHeadings(transformedIdMd)
+        const idPayload = {
+          slug: lesson.slug,
+          title: titleId,
+          courseId: lesson.courseId,
+          trackId: lesson.trackId,
+          sourcePath: lesson.sourcePath,
+          sourceUrl: lesson.sourceUrl,
+          difficulty: lesson.difficulty,
+          wordCount: countWords(rawIdMd),
+          readingMinutes: Math.max(2, Math.round(countWords(rawIdMd) / 220)),
+          headings: headingsId,
+          markdown: transformedIdMd,
+        }
+        fs.writeFileSync(
+          path.join(LESSONS_OUT_DIR, `${lesson.slug}.id.json`),
+          JSON.stringify(idPayload)
+        )
+        hasIdTranslation = true
+        translatedLessonsId += 1
+      }
+
       allLessons.push({
         slug: lesson.slug,
         title: lesson.title,
+        ...(titleId ? { titleId } : {}),
         courseId: lesson.courseId,
         trackId: lesson.trackId,
         order: globalOrder,
         sourcePath: lesson.sourcePath,
         sourceUrl: lesson.sourceUrl,
         excerpt: lesson.excerpt,
+        ...(excerptId ? { excerptId } : {}),
         difficulty: lesson.difficulty,
         wordCount: lesson.wordCount,
         readingMinutes: lesson.readingMinutes,
         headings: lesson.headings,
+        ...(headingsId ? { headingsId } : {}),
+        hasIdTranslation,
         prevSlug,
         nextSlug,
       })
@@ -742,6 +828,7 @@ function main() {
       totalCourses: courses.length,
       totalTracks: tracks.length,
       totalLessons: allLessons.length,
+      translatedLessonsId,
       totalMinutes: allLessons.reduce((sum, l) => sum + l.readingMinutes, 0),
       totalAssets: copiedAssets.size,
     },
@@ -756,7 +843,7 @@ function main() {
   )
 
   console.log(
-    `[content] Built ${courses.length} courses, ${tracks.length} tracks, ${allLessons.length} lessons, ${copiedAssets.size} local assets.`
+    `[content] Built ${courses.length} courses, ${tracks.length} tracks, ${allLessons.length} lessons (${translatedLessonsId} ID translated), ${copiedAssets.size} local assets.`
   )
   if (missingAssets.length > 0) {
     console.warn(`[content] Missing local assets (${missingAssets.length}):`, missingAssets)
