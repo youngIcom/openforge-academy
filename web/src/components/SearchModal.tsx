@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, CheckCircle2, Clock, Search, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { useLocale } from '../context/LocaleContext'
 import { useProgress } from '../context/ProgressContext'
 import { curriculum, getTrack } from '../lib/curriculum'
 
@@ -14,6 +15,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const navigate = useNavigate()
   const { getLessonProgress } = useProgress()
+  const { t } = useLocale()
 
   useEffect(() => {
     if (open) {
@@ -71,7 +73,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
                 openLesson(results[0].slug)
               }
             }}
-            placeholder="Search 48 lessons, topics, SLURM, NCCL, dtype, KV cache..."
+            placeholder={t('search.placeholder')}
             className="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none"
           />
           <button
@@ -86,7 +88,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
         <div className="max-h-[60vh] overflow-y-auto divide-y divide-academy-border/60">
           {results.length === 0 ? (
             <div className="px-6 py-10 text-center text-sm text-slate-400">
-              No lessons matching &ldquo;{query}&rdquo;.
+              {t('search.no_match', { query })}
             </div>
           ) : (
             results.map((lesson) => {

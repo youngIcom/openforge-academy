@@ -23,6 +23,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { MarkdownRenderer } from '../components/MarkdownRenderer'
 import { PythonLabPanel } from '../components/PythonLabPanel'
 import { QuizPanel } from '../components/QuizPanel'
+import { useLocale } from '../context/LocaleContext'
 import { useProgress } from '../context/ProgressContext'
 import { hasGradedLab } from '../data/interactiveLabs'
 import {
@@ -41,6 +42,7 @@ export function LessonPage() {
   const { slug = 'overview' } = useParams<{ slug: string }>()
   const location = useLocation()
   const navigate = useNavigate()
+  const { t } = useLocale()
 
   const summary = getLessonSummary(slug)
   const track = summary ? getTrack(summary.trackId) : undefined
@@ -120,16 +122,16 @@ export function LessonPage() {
   if (!summary) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center space-y-4">
-        <h1 className="text-2xl font-bold text-white">Lesson Not Found</h1>
+        <h1 className="text-2xl font-bold text-white">{t('lesson.not_found')}</h1>
         <p className="text-sm text-slate-400">
-          {error || 'The requested chapter could not be located.'}
+          {error || t('lesson.not_found_desc')}
         </p>
         <Link
           to="/catalog"
           className="inline-flex items-center gap-2 rounded-xl bg-academy-accent px-4 py-2 text-sm font-bold text-slate-950"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Catalog
+          {t('lesson.back_catalog')}
         </Link>
       </div>
     )
@@ -176,7 +178,7 @@ export function LessonPage() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300">
             <ListChecks className="h-4 w-4 text-academy-mint" />
-            Lesson Checkpoints
+            {t('lesson.checkpoints_title')}
           </div>
           <span className="text-xs font-semibold text-academy-mint">{sectionPercent}%</span>
         </div>
@@ -190,7 +192,7 @@ export function LessonPage() {
 
         {headings.length === 0 ? (
           <p className="text-xs text-slate-400">
-            Read through this chapter and click &ldquo;Mark Complete&rdquo; below when ready.
+            {t('lesson.checkpoints_empty')}
           </p>
         ) : (
           <div className="space-y-1.5">
@@ -239,10 +241,10 @@ export function LessonPage() {
       <div className="flex lg:hidden items-center gap-1 border-b border-academy-border bg-academy-surface px-3 py-2 overflow-x-auto">
         {(
           [
-            ['lesson', 'Lesson'],
-            ['lab', gradedLab ? 'Python Lab ★' : 'Scratchpad'],
-            ['quiz', 'Quiz'],
-            ['checkpoints', 'Checkpoints'],
+            ['lesson', t('lesson.tab_lesson')],
+            ['lab', gradedLab ? t('lesson.tab_lab') : t('lesson.tab_scratchpad')],
+            ['quiz', t('lesson.tab_quiz')],
+            ['checkpoints', t('lesson.tab_checkpoints')],
           ] as const
         ).map(([key, label]) => (
           <button
@@ -267,7 +269,7 @@ export function LessonPage() {
             <div className="flex items-center justify-between border-b border-academy-border px-4 py-3">
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Track {track?.order} Syllabus
+                  {t('lesson.track_syllabus', { num: track?.order ?? '' })}
                 </p>
                 <p className="truncate text-sm font-bold text-white">{track?.title}</p>
               </div>
@@ -325,7 +327,7 @@ export function LessonPage() {
                   className="hidden xl:inline-flex items-center gap-1.5 rounded-lg border border-academy-border bg-academy-surface px-2.5 py-1 text-slate-300 hover:text-white"
                 >
                   <PanelLeftOpen className="h-3.5 w-3.5" />
-                  Syllabus
+                  {t('lesson.syllabus')}
                 </button>
               )}
               {track && (
@@ -344,7 +346,7 @@ export function LessonPage() {
               </span>
               <span className="inline-flex items-center gap-1 text-slate-400">
                 <Clock className="h-3.5 w-3.5" />
-                {summary.readingMinutes} min read
+                {t('hero.min_read', { min: summary.readingMinutes })}
               </span>
             </div>
 
@@ -354,7 +356,7 @@ export function LessonPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 rounded-lg border border-academy-border bg-academy-surface px-2.5 py-1.5 text-xs text-slate-300 hover:border-slate-500 hover:text-white"
-                title="View source Markdown on GitHub"
+                title={t('lesson.source_link')}
               >
                 <span className="hidden sm:inline font-mono">{summary.sourcePath}</span>
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -371,7 +373,7 @@ export function LessonPage() {
                 <Bookmark
                   className={`h-3.5 w-3.5 ${progress.bookmarked ? 'fill-amber-300' : ''}`}
                 />
-                <span>{progress.bookmarked ? 'Saved' : 'Save'}</span>
+                <span>{progress.bookmarked ? t('lesson.saved') : t('lesson.save')}</span>
               </button>
             </div>
           </div>
@@ -420,7 +422,7 @@ export function LessonPage() {
                   }`}
                 >
                   <FlaskConical className="h-3.5 w-3.5" />
-                  <span>{gradedLab ? 'Python Lab' : 'Scratchpad'}</span>
+                  <span>{gradedLab ? t('lesson.tab_lab').replace(' ★', '') : t('lesson.tab_scratchpad')}</span>
                   {progress.labCompleted && (
                     <CheckCircle2 className="h-3 w-3 text-academy-mint" />
                   )}
@@ -436,7 +438,7 @@ export function LessonPage() {
                   }`}
                 >
                   <HelpCircle className="h-3.5 w-3.5" />
-                  <span>Quiz</span>
+                  <span>{t('lesson.tab_quiz')}</span>
                   {progress.quizScore !== null && progress.quizScore >= 70 && (
                     <Award className="h-3 w-3 text-academy-mint" />
                   )}
@@ -452,7 +454,7 @@ export function LessonPage() {
                   }`}
                 >
                   <ListChecks className="h-3.5 w-3.5" />
-                  <span>Steps</span>
+                  <span>{t('lesson.steps')}</span>
                   <span className="text-[10px] opacity-80">{sectionPercent}%</span>
                 </button>
               </div>
@@ -487,7 +489,7 @@ export function LessonPage() {
               >
                 <ChevronLeft className="h-4 w-4" />
                 <span className="hidden sm:inline max-w-[180px] truncate">{prevLesson.title}</span>
-                <span className="sm:hidden">Prev</span>
+                <span className="sm:hidden">{t('lesson.prev')}</span>
               </Link>
             ) : (
               <Link
@@ -495,14 +497,14 @@ export function LessonPage() {
                 className="inline-flex items-center gap-1.5 rounded-xl border border-academy-border bg-academy-bg px-3.5 py-2 text-xs font-semibold text-slate-300 hover:text-white"
               >
                 <ChevronLeft className="h-4 w-4" />
-                Catalog
+                {t('nav.catalog')}
               </Link>
             )}
           </div>
 
           <div className="hidden md:flex items-center gap-3 text-xs text-slate-400">
             <span>
-              Lesson {summary.order} of 48
+              {t('lesson.meta', { order: summary.order })}
               {headings.length > 0 && ` • ${completedSectionsCount}/${headings.length} checkpoints`}
             </span>
           </div>
@@ -516,14 +518,14 @@ export function LessonPage() {
                   className="inline-flex items-center gap-1.5 rounded-xl border border-academy-mint/40 bg-academy-mint/15 px-3.5 py-2 text-xs font-semibold text-academy-mint hover:bg-academy-mint/25"
                 >
                   <CheckCircle2 className="h-4 w-4" />
-                  Completed
+                  {t('lesson.completed')}
                 </button>
                 {nextLesson && (
                   <Link
                     to={`/lesson/${nextLesson.slug}`}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-academy-accent px-4 py-2 text-xs font-bold text-slate-950 hover:bg-yellow-300 transition-colors"
                   >
-                    <span>Next Lesson</span>
+                    <span>{t('lesson.next')}</span>
                     <ChevronRight className="h-4 w-4" />
                   </Link>
                 )}
@@ -534,7 +536,7 @@ export function LessonPage() {
                 onClick={handleCompleteAndNext}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-academy-accent px-4 py-2 text-xs font-bold text-slate-950 hover:bg-yellow-300 transition-colors"
               >
-                <span>{nextLesson ? 'Complete & Next' : 'Mark Complete'}</span>
+                <span>{nextLesson ? t('lesson.complete_and_next') : t('lesson.mark_complete')}</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
             )}

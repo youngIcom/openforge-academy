@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthModal } from './components/AuthModal'
+import { Footer } from './components/Footer'
 import { Navbar } from './components/Navbar'
 import { SearchModal } from './components/SearchModal'
+import { SupportModal } from './components/SupportModal'
 import { AuthProvider } from './context/AuthContext'
+import { LocaleProvider } from './context/LocaleContext'
 import { ProgressProvider } from './context/ProgressContext'
 import { CatalogPage } from './pages/CatalogPage'
 import { HomePage } from './pages/HomePage'
@@ -12,6 +15,9 @@ import { LessonPage } from './pages/LessonPage'
 function AppShell() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [authOpen, setAuthOpen] = useState(false)
+  const [supportOpen, setSupportOpen] = useState(false)
+  const location = useLocation()
+  const isLessonView = location.pathname.startsWith('/lesson/')
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -25,22 +31,28 @@ function AppShell() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-academy-bg text-slate-100">
+    <div className="flex min-h-screen flex-col bg-academy-bg text-slate-100">
       <Navbar
         onOpenSearch={() => setSearchOpen(true)}
         onOpenAuth={() => setAuthOpen(true)}
+        onOpenSupport={() => setSupportOpen(true)}
       />
 
-      <Routes>
-        <Route path="/" element={<HomePage onOpenAuth={() => setAuthOpen(true)} />} />
-        <Route path="/catalog" element={<CatalogPage />} />
-        <Route path="/bookmarks" element={<CatalogPage bookmarksOnly />} />
-        <Route path="/lesson/:slug" element={<LessonPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <div className="flex-1">
+        <Routes>
+          <Route path="/" element={<HomePage onOpenAuth={() => setAuthOpen(true)} />} />
+          <Route path="/catalog" element={<CatalogPage />} />
+          <Route path="/bookmarks" element={<CatalogPage bookmarksOnly />} />
+          <Route path="/lesson/:slug" element={<LessonPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </div>
+
+      {!isLessonView && <Footer onOpenSupport={() => setSupportOpen(true)} />}
 
       <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+      <SupportModal open={supportOpen} onClose={() => setSupportOpen(false)} />
     </div>
   )
 }
@@ -50,7 +62,9 @@ export function App() {
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <AuthProvider>
         <ProgressProvider>
-          <AppShell />
+          <LocaleProvider>
+            <AppShell />
+          </LocaleProvider>
         </ProgressProvider>
       </AuthProvider>
     </BrowserRouter>

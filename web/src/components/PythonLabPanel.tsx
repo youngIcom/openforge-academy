@@ -12,6 +12,7 @@ import {
   Terminal,
   XCircle,
 } from 'lucide-react'
+import { useLocale } from '../context/LocaleContext'
 import { useProgress } from '../context/ProgressContext'
 import { getLessonLab, isCodespacesRecommended } from '../data/interactiveLabs'
 import {
@@ -30,6 +31,7 @@ export function PythonLabPanel({ slug, lessonTitle, trackId }: PythonLabPanelPro
   const lab = getLessonLab(slug, lessonTitle)
   const { getLessonProgress, markLabComplete } = useProgress()
   const progress = getLessonProgress(slug)
+  const { t } = useLocale()
 
   const storageKey = `mle_academy_code_${slug}`
   const [code, setCode] = useState<string>(() => {
@@ -115,7 +117,7 @@ export function PythonLabPanel({ slug, lessonTitle, trackId }: PythonLabPanelPro
           {progress.labCompleted && (
             <span className="inline-flex items-center gap-1 rounded-full border border-academy-mint/40 bg-academy-mint/15 px-2 py-0.5 text-[10px] font-semibold text-academy-mint">
               <CheckCircle2 className="h-3 w-3" />
-              Passed
+              {t('lab.passed')}
             </span>
           )}
         </div>
@@ -128,7 +130,7 @@ export function PythonLabPanel({ slug, lessonTitle, trackId }: PythonLabPanelPro
             className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-300 hover:underline"
           >
             <Lightbulb className="h-3 w-3" />
-            {showHint ? 'Hide Hint' : 'Show Hint'}
+            {showHint ? t('lab.hide_hint') : t('lab.show_hint')}
           </button>
           {!lab.isSandbox && lab.solutionCode && (
             <button
@@ -137,7 +139,7 @@ export function PythonLabPanel({ slug, lessonTitle, trackId }: PythonLabPanelPro
               className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 hover:text-white"
             >
               <Code2 className="h-3 w-3" />
-              Load Solution
+              {t('lab.load_solution')}
             </button>
           )}
         </div>
@@ -157,16 +159,16 @@ export function PythonLabPanel({ slug, lessonTitle, trackId }: PythonLabPanelPro
             {status === 'loading' && (
               <>
                 <Loader2 className="h-3 w-3 animate-spin text-sky-400" />
-                <span className="text-sky-300">Loading Python runtime...</span>
+                <span className="text-sky-300">{t('lab.loading_runtime')}</span>
               </>
             )}
             {status === 'running' && (
               <>
                 <Loader2 className="h-3 w-3 animate-spin text-academy-accent" />
-                <span className="text-academy-accent">Running...</span>
+                <span className="text-academy-accent">{t('lab.running')}</span>
               </>
             )}
-            {status === 'idle' && <span className="text-slate-500">Pyodide Ready</span>}
+            {status === 'idle' && <span className="text-slate-500">{t('lab.ready')}</span>}
           </span>
         </div>
 
@@ -199,7 +201,7 @@ export function PythonLabPanel({ slug, lessonTitle, trackId }: PythonLabPanelPro
             className="inline-flex items-center gap-1 rounded-lg border border-academy-border bg-academy-bg px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white disabled:opacity-50"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Reset
+            {t('lab.reset')}
           </button>
 
           <div className="flex items-center gap-2">
@@ -210,7 +212,7 @@ export function PythonLabPanel({ slug, lessonTitle, trackId }: PythonLabPanelPro
               className="inline-flex items-center gap-1.5 rounded-lg border border-academy-border bg-academy-card px-3 py-1.5 text-xs font-semibold text-white hover:border-slate-500 disabled:opacity-50"
             >
               <Play className="h-3.5 w-3.5" />
-              Run
+              {t('lab.run')}
             </button>
             {!lab.isSandbox && (
               <button
@@ -220,7 +222,7 @@ export function PythonLabPanel({ slug, lessonTitle, trackId }: PythonLabPanelPro
                 className="inline-flex items-center gap-1.5 rounded-lg bg-academy-accent px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-yellow-300 disabled:opacity-50"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                Check Tests
+                {t('lab.check_tests')}
               </button>
             )}
           </div>
@@ -232,7 +234,7 @@ export function PythonLabPanel({ slug, lessonTitle, trackId }: PythonLabPanelPro
         <div className="max-h-56 overflow-y-auto rounded-xl border border-academy-border bg-[#0b0f17] p-3 space-y-2.5 text-xs">
           <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             <Terminal className="h-3.5 w-3.5" />
-            Output
+            {t('lab.output')}
           </div>
 
           {result.stdout && (
@@ -248,29 +250,29 @@ export function PythonLabPanel({ slug, lessonTitle, trackId }: PythonLabPanelPro
           )}
 
           {!result.stdout && !result.stderr && !result.error && result.testResults.length === 0 && (
-            <p className="text-slate-500 italic">Program finished with no output.</p>
+            <p className="text-slate-500 italic">{t('lab.no_output')}</p>
           )}
 
           {result.testResults.length > 0 && (
             <div className="space-y-1.5 pt-1 border-t border-academy-border/60">
-              {result.testResults.map((t, i) => (
+              {result.testResults.map((tr, i) => (
                 <div
-                  key={`${t.name}-${i}`}
+                  key={`${tr.name}-${i}`}
                   className={`flex items-start gap-2 rounded-lg border px-2.5 py-1.5 ${
-                    t.passed
+                    tr.passed
                       ? 'border-academy-mint/30 bg-academy-mint/10 text-emerald-200'
                       : 'border-rose-500/30 bg-rose-500/10 text-rose-200'
                   }`}
                 >
-                  {t.passed ? (
+                  {tr.passed ? (
                     <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-academy-mint" />
                   ) : (
                     <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" />
                   )}
                   <div className="min-w-0">
-                    <p className="font-semibold">{t.name}</p>
-                    {t.error && (
-                      <p className="mt-0.5 font-mono text-[11px] opacity-90">{t.error}</p>
+                    <p className="font-semibold">{tr.name}</p>
+                    {tr.error && (
+                      <p className="mt-0.5 font-mono text-[11px] opacity-90">{tr.error}</p>
                     )}
                   </div>
                 </div>
@@ -288,7 +290,7 @@ export function PythonLabPanel({ slug, lessonTitle, trackId }: PythonLabPanelPro
           rel="noopener noreferrer"
           className="flex items-center justify-between gap-2 rounded-xl border border-academy-border bg-academy-bg/80 px-3 py-2 text-xs text-slate-300 hover:border-sky-400/50 hover:text-white transition-colors"
         >
-          <span>Need real multi-file Bash/PyTorch CLI? Open repo in GitHub Codespaces</span>
+          <span>{t('lab.codespaces')}</span>
           <ExternalLink className="h-3.5 w-3.5 shrink-0 text-sky-400" />
         </a>
       )}

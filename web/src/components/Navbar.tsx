@@ -2,6 +2,7 @@ import {
   Bookmark,
   Cloud,
   CloudOff,
+  Coffee,
   Flame,
   LayoutDashboard,
   Library,
@@ -13,16 +14,19 @@ import {
 } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useLocale } from '../context/LocaleContext'
 import { useProgress } from '../context/ProgressContext'
 
 interface NavbarProps {
   onOpenSearch: () => void
   onOpenAuth: () => void
+  onOpenSupport: () => void
 }
 
-export function Navbar({ onOpenSearch, onOpenAuth }: NavbarProps) {
+export function Navbar({ onOpenSearch, onOpenAuth, onOpenSupport }: NavbarProps) {
   const { user, signOut } = useAuth()
   const { streak, syncState, bookmarkCount } = useProgress()
+  const { locale, toggleLocale, t } = useLocale()
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
@@ -52,15 +56,15 @@ export function Navbar({ onOpenSearch, onOpenAuth }: NavbarProps) {
           <nav className="hidden md:flex items-center gap-1">
             <NavLink to="/" end className={navLinkClass}>
               <LayoutDashboard className="h-4 w-4" />
-              Dashboard
+              {t('nav.dashboard')}
             </NavLink>
             <NavLink to="/catalog" className={navLinkClass}>
               <Library className="h-4 w-4" />
-              Catalog
+              {t('nav.catalog')}
             </NavLink>
             <NavLink to="/bookmarks" className={navLinkClass}>
               <Bookmark className="h-4 w-4" />
-              Bookmarks
+              {t('nav.bookmarks')}
               {bookmarkCount > 0 && (
                 <span className="ml-0.5 rounded-full bg-academy-border px-1.5 py-0.2 text-[11px] text-slate-200">
                   {bookmarkCount}
@@ -77,7 +81,7 @@ export function Navbar({ onOpenSearch, onOpenAuth }: NavbarProps) {
             className="flex items-center gap-2 rounded-lg border border-academy-border bg-academy-bg px-3 py-1.5 text-sm text-slate-400 hover:border-slate-500 hover:text-slate-200 transition-colors"
           >
             <Search className="h-4 w-4" />
-            <span className="hidden sm:inline">Search lessons...</span>
+            <span className="hidden sm:inline">{t('nav.search_placeholder')}</span>
             <kbd className="hidden lg:inline rounded bg-academy-card px-1.5 py-0.5 text-[11px] font-mono text-slate-400 border border-academy-border">
               Ctrl K
             </kbd>
@@ -85,11 +89,30 @@ export function Navbar({ onOpenSearch, onOpenAuth }: NavbarProps) {
 
           <div
             className="hidden sm:flex items-center gap-1.5 rounded-lg border border-academy-border bg-academy-card px-2.5 py-1.5 text-xs font-medium text-amber-300"
-            title={`Longest streak: ${streak.longestStreak} day(s)`}
+            title={t('nav.streak_tooltip', { longest: streak.longestStreak })}
           >
             <Flame className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
             <span>{streak.currentStreak}d</span>
           </div>
+
+          <button
+            type="button"
+            onClick={toggleLocale}
+            className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-academy-border bg-academy-card px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-slate-500 hover:text-white transition-colors"
+            title="Toggle language / Ganti bahasa"
+          >
+            {locale === 'en' ? '🇮🇩 ID' : '🇬🇧 EN'}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenSupport}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/35 bg-rose-500/15 px-2.5 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 transition-colors"
+            title="Traktir / Support OpenForge Academy"
+          >
+            <Coffee className="h-3.5 w-3.5 text-rose-300" />
+            <span className="hidden sm:inline">Support</span>
+          </button>
 
           {user ? (
             <div className="flex items-center gap-2">
@@ -97,10 +120,10 @@ export function Navbar({ onOpenSearch, onOpenAuth }: NavbarProps) {
                 className="hidden sm:flex items-center gap-1.5 rounded-lg border border-academy-border bg-academy-card px-2.5 py-1.5 text-xs"
                 title={
                   syncState === 'synced'
-                    ? 'Progress synced to Supabase'
+                    ? t('nav.synced')
                     : syncState === 'syncing'
-                      ? 'Syncing...'
-                      : 'Cloud sync error (saved locally)'
+                      ? t('nav.syncing')
+                      : t('nav.sync_error')
                 }
               >
                 {syncState === 'syncing' ? (
@@ -120,10 +143,10 @@ export function Navbar({ onOpenSearch, onOpenAuth }: NavbarProps) {
                 type="button"
                 onClick={() => void signOut()}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-academy-border bg-academy-card px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white transition-colors"
-                title="Sign out"
+                title={t('nav.sign_out')}
               >
                 <LogOut className="h-3.5 w-3.5" />
-                <span className="hidden md:inline">Sign out</span>
+                <span className="hidden md:inline">{t('nav.sign_out')}</span>
               </button>
             </div>
           ) : (
@@ -133,7 +156,7 @@ export function Navbar({ onOpenSearch, onOpenAuth }: NavbarProps) {
               className="inline-flex items-center gap-1.5 rounded-lg bg-academy-accent px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-yellow-300 transition-colors"
             >
               <LogIn className="h-3.5 w-3.5" />
-              <span>Sync / Sign in</span>
+              <span>{t('nav.sign_in')}</span>
             </button>
           )}
         </div>
@@ -143,16 +166,23 @@ export function Navbar({ onOpenSearch, onOpenAuth }: NavbarProps) {
       <div className="flex md:hidden items-center justify-around border-t border-academy-border bg-academy-surface px-2 py-1.5">
         <NavLink to="/" end className={navLinkClass}>
           <LayoutDashboard className="h-4 w-4" />
-          Dashboard
+          {t('nav.dashboard')}
         </NavLink>
         <NavLink to="/catalog" className={navLinkClass}>
           <Library className="h-4 w-4" />
-          Catalog
+          {t('nav.catalog')}
         </NavLink>
         <NavLink to="/bookmarks" className={navLinkClass}>
           <Bookmark className="h-4 w-4" />
-          Bookmarks
+          {t('nav.bookmarks')}
         </NavLink>
+        <button
+          type="button"
+          onClick={toggleLocale}
+          className="inline-flex items-center rounded-lg border border-academy-border bg-academy-card px-2.5 py-1.5 text-xs font-semibold text-slate-300"
+        >
+          {locale === 'en' ? '🇮🇩' : '🇬🇧'}
+        </button>
       </div>
     </header>
   )

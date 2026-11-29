@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useLocale } from '../context/LocaleContext'
 import { useProgress } from '../context/ProgressContext'
 import { CURATED_LABS } from '../data/interactiveLabs'
 import { curriculum, getLessonSummary, getTrackLessons } from '../lib/curriculum'
@@ -35,6 +36,7 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
     getTrackStats,
     syncState,
   } = useProgress()
+  const { t } = useLocale()
   const totalGradedLabs = Object.keys(CURATED_LABS).length
 
   const resumeLesson =
@@ -49,18 +51,18 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
           <div className="space-y-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-academy-accent/30 bg-academy-accent/10 px-3 py-1 text-xs font-semibold text-academy-accent">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>OpenForge Academy — Free &amp; Open-Source Interactive Learning</span>
+              <span>{t('hero.badge')}</span>
             </div>
 
             <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-              Build Real Engineering Skills, Free &amp; Open-Source
+              {t('hero.title')}
             </h1>
 
             <p className="max-w-2xl text-sm sm:text-base text-slate-300 leading-relaxed">
-              Interactive coding labs, quizzes, and structured tracks for Programming, Machine
-              Learning, and AI Engineering — starting with our flagship Machine Learning Engineering
-              track ({curriculum.stats.totalTracks} modules, {curriculum.stats.totalLessons}{' '}
-              lessons).
+              {t('hero.desc', {
+                modules: curriculum.stats.totalTracks,
+                lessons: curriculum.stats.totalLessons,
+              })}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -69,13 +71,13 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
                 className="inline-flex items-center gap-2 rounded-xl bg-academy-accent px-5 py-3 text-sm font-bold text-slate-950 hover:bg-yellow-300 transition-colors"
               >
                 <Play className="h-4 w-4 fill-slate-950" />
-                {lastVisitedSlug ? 'Resume Learning' : 'Start First Lesson'}
+                {lastVisitedSlug ? t('hero.resume_learning') : t('hero.start_first')}
               </Link>
               <Link
                 to="/catalog"
                 className="inline-flex items-center gap-2 rounded-xl border border-academy-border bg-academy-surface px-5 py-3 text-sm font-semibold text-slate-200 hover:border-slate-500 hover:text-white transition-colors"
               >
-                Browse Full Catalog
+                {t('hero.browse_catalog')}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -85,11 +87,11 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
           <div className="rounded-2xl border border-academy-border bg-academy-bg/80 p-5 space-y-4">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span className="font-semibold uppercase tracking-wider text-academy-mint">
-                {lastVisitedSlug ? 'Up Next For You' : 'Recommended Start'}
+                {lastVisitedSlug ? t('hero.up_next') : t('hero.recommended_start')}
               </span>
               <span className="inline-flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5" />
-                {resumeLesson.readingMinutes} min read
+                {t('hero.min_read', { min: resumeLesson.readingMinutes })}
               </span>
             </div>
             <div>
@@ -100,7 +102,7 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
             </div>
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-400">Overall Course Progress</span>
+                <span className="text-slate-400">{t('hero.overall_progress')}</span>
                 <span className="font-bold text-white">{completionPercent}%</span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-academy-card">
@@ -118,7 +120,7 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
       <section className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
         <div className="rounded-2xl border border-academy-border bg-academy-surface p-4 sm:p-5">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Lessons Done</span>
+            <span>{t('stats.lessons_done')}</span>
             <CheckCircle2 className="h-4 w-4 text-academy-mint" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-white">
@@ -131,7 +133,7 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
 
         <div className="rounded-2xl border border-academy-border bg-academy-surface p-4 sm:p-5">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Labs Passed</span>
+            <span>{t('stats.labs_passed')}</span>
             <FlaskConical className="h-4 w-4 text-academy-accent" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-white">
@@ -142,7 +144,7 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
 
         <div className="rounded-2xl border border-academy-border bg-academy-surface p-4 sm:p-5">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Quizzes Passed</span>
+            <span>{t('stats.quizzes_passed')}</span>
             <Award className="h-4 w-4 text-indigo-400" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-white">{quizzesPassedCount}</p>
@@ -150,13 +152,13 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
 
         <div className="rounded-2xl border border-academy-border bg-academy-surface p-4 sm:p-5">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Study Streak</span>
+            <span>{t('stats.study_streak')}</span>
             <Flame className="h-4 w-4 text-amber-400" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-white">
             {streak.currentStreak}{' '}
             <span className="text-sm font-medium text-slate-400">
-              day{streak.currentStreak === 1 ? '' : 's'}
+              {t('stats.streak_days')}
             </span>
           </p>
         </div>
@@ -166,7 +168,7 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
           className="rounded-2xl border border-academy-border bg-academy-surface p-4 sm:p-5 hover:border-slate-500 transition-colors"
         >
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Bookmarks</span>
+            <span>{t('stats.bookmarks')}</span>
             <Bookmark className="h-4 w-4 text-sky-400" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-white">{bookmarkCount}</p>
@@ -180,7 +182,7 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
           className="text-left rounded-2xl border border-academy-border bg-academy-surface p-4 sm:p-5 hover:border-slate-500 transition-colors"
         >
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Progress Storage</span>
+            <span>{t('stats.progress_storage')}</span>
             {user ? (
               <Cloud className="h-4 w-4 text-academy-mint" />
             ) : (
@@ -190,14 +192,14 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
           <p className="mt-2 text-base font-bold text-white">
             {user
               ? syncState === 'synced'
-                ? 'Supabase Synced'
+                ? t('stats.status_synced')
                 : syncState === 'syncing'
-                  ? 'Syncing...'
-                  : 'Local Fallback'
-              : 'Local Mode'}
+                  ? t('stats.status_syncing')
+                  : t('stats.status_fallback')
+              : t('stats.status_local')}
           </p>
           <p className="mt-0.5 text-xs text-slate-400">
-            {user ? 'Synced across your devices' : 'Click to enable GitHub cloud sync'}
+            {user ? t('stats.synced_desc') : t('stats.local_desc')}
           </p>
         </button>
       </section>
@@ -207,18 +209,17 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
         <div className="flex items-end justify-between">
           <div>
             <h2 className="text-xl font-bold text-white">
-              Featured Path: Machine Learning &amp; AI Engineering
+              {t('track_section.title')}
             </h2>
             <p className="text-sm text-slate-400">
-              Master the full ML &amp; AI systems stack — with more Programming &amp; Systems paths
-              coming soon.
+              {t('track_section.desc')}
             </p>
           </div>
           <Link
             to="/catalog"
             className="text-xs font-semibold text-academy-accent hover:underline"
           >
-            View all {curriculum.stats.totalLessons} lessons →
+            {t('track_section.view_all', { total: curriculum.stats.totalLessons })}
           </Link>
         </div>
 
@@ -240,11 +241,14 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
                       className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold ${accent.badge}`}
                     >
                       <Icon className="h-3.5 w-3.5" />
-                      Track {track.order}
+                      {t('track.track_num', { num: track.order })}
                     </span>
                     <span className="text-xs text-slate-400">
-                      {track.lessonCount} lesson{track.lessonCount === 1 ? '' : 's'} •{' '}
-                      {track.totalMinutes}m
+                      {t('track.lessons_meta', {
+                        count: track.lessonCount,
+                        plural: track.lessonCount === 1 ? '' : 's',
+                        minutes: track.totalMinutes,
+                      })}
                     </span>
                   </div>
 
@@ -260,7 +264,7 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
                   <div className="space-y-1">
                     <div className="flex justify-between text-xs text-slate-400">
                       <span>
-                        {stats.completed} / {stats.total} completed
+                        {t('track.completed_meta', { completed: stats.completed, total: stats.total })}
                       </span>
                       <span className="font-semibold text-slate-200">{stats.percent}%</span>
                     </div>
@@ -277,14 +281,14 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
                       to={`/catalog?track=${track.id}`}
                       className="text-xs font-medium text-slate-300 hover:text-white"
                     >
-                      Syllabus
+                      {t('track.syllabus')}
                     </Link>
                     {firstLesson && (
                       <Link
                         to={`/lesson/${firstLesson.slug}`}
                         className={`inline-flex items-center gap-1 text-xs font-semibold ${accent.text} hover:underline`}
                       >
-                        {stats.completed > 0 ? 'Continue Track' : 'Start Track'}
+                        {stats.completed > 0 ? t('track.continue') : t('track.start')}
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     )}
