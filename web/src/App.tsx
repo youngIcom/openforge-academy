@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Loader2 } from 'lucide-react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthModal } from './components/AuthModal'
 import { Footer } from './components/Footer'
@@ -8,9 +9,24 @@ import { SupportModal } from './components/SupportModal'
 import { AuthProvider } from './context/AuthContext'
 import { LocaleProvider } from './context/LocaleContext'
 import { ProgressProvider } from './context/ProgressContext'
-import { CatalogPage } from './pages/CatalogPage'
-import { HomePage } from './pages/HomePage'
-import { LessonPage } from './pages/LessonPage'
+
+const HomePage = lazy(() =>
+  import('./pages/HomePage').then((m) => ({ default: m.HomePage }))
+)
+const CatalogPage = lazy(() =>
+  import('./pages/CatalogPage').then((m) => ({ default: m.CatalogPage }))
+)
+const LessonPage = lazy(() =>
+  import('./pages/LessonPage').then((m) => ({ default: m.LessonPage }))
+)
+
+function PageLoader() {
+  return (
+    <div className="flex min-h-[50vh] items-center justify-center">
+      <Loader2 className="h-7 w-7 animate-spin text-academy-accent" />
+    </div>
+  )
+}
 
 function AppShell() {
   const [searchOpen, setSearchOpen] = useState(false)
@@ -39,13 +55,15 @@ function AppShell() {
       />
 
       <div className="flex-1">
-        <Routes>
-          <Route path="/" element={<HomePage onOpenAuth={() => setAuthOpen(true)} />} />
-          <Route path="/catalog" element={<CatalogPage />} />
-          <Route path="/bookmarks" element={<CatalogPage bookmarksOnly />} />
-          <Route path="/lesson/:slug" element={<LessonPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/" element={<HomePage onOpenAuth={() => setAuthOpen(true)} />} />
+            <Route path="/catalog" element={<CatalogPage />} />
+            <Route path="/bookmarks" element={<CatalogPage bookmarksOnly />} />
+            <Route path="/lesson/:slug" element={<LessonPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </div>
 
       {!isLessonView && <Footer onOpenSupport={() => setSupportOpen(true)} />}

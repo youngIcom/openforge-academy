@@ -151,11 +151,22 @@ export const id: Record<TranslationKey, string> = {
   "lab.output": "Keluaran",
   "lab.no_output": "Program selesai tanpa keluaran.",
   "lab.codespaces": "Perlu lingkungan multi-file Bash/PyTorch CLI? Buka repo di GitHub Codespaces",
-  // Footer
+  // Footer & Support
   "footer.brandName": siteConfig.brandName,
   "footer.creator_name": siteConfig.creator.name,
   "footer.creator.githubUrl": siteConfig.creator.githubUrl,
   "footer.creator.linkedinUrl": siteConfig.creator.linkedinUrl,
   "repoUrl": siteConfig.repoUrl,
+  "footer.tagline": "Platform belajar interaktif gratis dan open-source untuk Pemrograman, Machine Learning, dan AI Engineering. Kurikulum unggulan bersumber dari",
+  "footer.built_with": "Dibuat dengan",
+  "footer.by": "oleh",
+  "footer.support_btn": "Traktir / Dukungan",
+  "support.title": "Dukung {brand}",
+  "support.subtitle": "100% gratis & open-source — traktiranmu bantu biaya domain, hosting, & materi baru",
+  "support.lynk_title": "Traktir via Lynk.id",
+  "support.lynk_badge": "QRIS / E-Wallet / Bank",
+  "support.lynk_desc": "Dukung pengembangan OpenForge Academy lewat halaman resmi",
+  "support.star_github": "Dukung gratis dengan memberi Star di GitHub",
+  "support.maintained_by": "Dikembangkan & dikelola oleh",
 
 } as const

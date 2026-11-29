@@ -15,8 +15,7 @@ export function Footer({ onOpenSupport }: FooterProps) {
         <div className="space-y-1.5 max-w-xl">
           <p className="text-sm font-bold text-white">{siteConfig.brandName}</p>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Free, open-source interactive learning platform for Programming, Machine Learning, and
-            AI Engineering. Flagship ML curriculum sourced from Stas Bekman&apos;s{' '}
+            {t('footer.tagline')}{' '}
             <a
               href="https://github.com/stas00/ml-engineering"
               target="_blank"
@@ -31,9 +30,9 @@ export function Footer({ onOpenSupport }: FooterProps) {
 
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex items-center gap-1.5 text-xs text-slate-400 mr-1">
-            <span>Built with</span>
+            <span>{t('footer.built_with')}</span>
             <Heart className="h-3.5 w-3.5 fill-rose-400 text-rose-400" />
-            <span>by</span>
+            <span>{t('footer.by')}</span>
             <span className="font-semibold text-white">{siteConfig.creator.name}</span>
           </div>
 
@@ -65,7 +64,7 @@ export function Footer({ onOpenSupport }: FooterProps) {
             className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 transition-colors"
           >
             <Coffee className="h-3.5 w-3.5 text-rose-300" />
-            <span>{t('nav.support') ?? 'Support'}</span>
+            <span>{t('footer.support_btn')}</span>
           </button>
         </div>
       </div>

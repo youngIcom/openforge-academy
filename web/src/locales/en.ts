@@ -150,12 +150,23 @@ export const en = {
   "lab.output": "Output",
   "lab.no_output": "Program finished with no output.",
   "lab.codespaces": "Need real multi-file Bash/PyTorch CLI? Open repo in GitHub Codespaces",
-  // Footer
+  // Footer & Support
   "footer.brandName": siteConfig.brandName,
   "footer.creator_name": siteConfig.creator.name,
   "footer.creator.githubUrl": siteConfig.creator.githubUrl,
   "footer.creator.linkedinUrl": siteConfig.creator.linkedinUrl,
   "repoUrl": siteConfig.repoUrl,
+  "footer.tagline": "Free, open-source interactive learning platform for Programming, Machine Learning, and AI Engineering. Flagship ML curriculum sourced from Stas Bekman's",
+  "footer.built_with": "Built with",
+  "footer.by": "by",
+  "footer.support_btn": "Traktir / Support",
+  "support.title": "Support {brand}",
+  "support.subtitle": "100% free & open-source — your support helps fund domain, hosting, and new courses",
+  "support.lynk_title": "Support via Lynk.id",
+  "support.lynk_badge": "QRIS / E-Wallet / Bank",
+  "support.lynk_desc": "Support OpenForge Academy via our official page",
+  "support.star_github": "Support for free by starring on GitHub",
+  "support.maintained_by": "Developed & maintained by",
 
 } as const
 

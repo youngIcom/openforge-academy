@@ -4,7 +4,7 @@ const creatorGithubUrl =
   'https://github.com/youngIcom'
 const creatorLinkedinUrl =
   (import.meta.env.VITE_CREATOR_LINKEDIN_URL as string | undefined) ||
-  'https://www.linkedin.com/in/your-linkedin-username'
+  'https://www.linkedin.com/in/yesaya-situmorang-19654222b'
 
 const lynkUrl =
   (import.meta.env.VITE_SUPPORT_LYNK_URL as string | undefined) ||

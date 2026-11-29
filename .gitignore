@@ -16,3 +16,4 @@ web/public/content-assets/
 GitHub Student Developer Pack Benefits*.csv
 .DS_Store
 *.log
+*.tsbuildinfo

@@ -1,5 +1,6 @@
 import { Coffee, ExternalLink, Github, Heart, Linkedin, Star, X } from 'lucide-react'
 import { isPlaceholderUrl, siteConfig } from '../config/siteConfig'
+import { useLocale } from '../context/LocaleContext'
 
 interface SupportModalProps {
   open: boolean
@@ -7,6 +8,7 @@ interface SupportModalProps {
 }
 
 export function SupportModal({ open, onClose }: SupportModalProps) {
+  const { t } = useLocale()
   if (!open) return null
 
   return (
@@ -26,11 +28,9 @@ export function SupportModal({ open, onClose }: SupportModalProps) {
             </div>
             <div>
               <h2 className="text-lg font-bold text-white">
-                Support {siteConfig.brandName}
+                {t('support.title', { brand: siteConfig.brandName })}
               </h2>
-              <p className="text-xs text-slate-400">
-                100% gratis &amp; open-source — traktiranmu bantu biaya domain &amp; materi baru
-              </p>
+              <p className="text-xs text-slate-400">{t('support.subtitle')}</p>
             </div>
           </div>
           <button
@@ -51,13 +51,13 @@ export function SupportModal({ open, onClose }: SupportModalProps) {
         >
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-white">Traktir via Lynk.id</span>
+              <span className="text-sm font-bold text-white">{t('support.lynk_title')}</span>
               <span className="rounded bg-black/30 px-1.5 py-0.5 text-[10px] font-semibold text-rose-200">
-                QRIS / E-Wallet / Bank
+                {t('support.lynk_badge')}
               </span>
             </div>
             <p className="mt-1 text-xs text-rose-100/80">
-              Dukung pengembangan OpenForge Academy lewat halaman resmi{' '}
+              {t('support.lynk_desc')}{' '}
               <span className="font-mono underline">lynk.id/youngcuan</span>
             </p>
           </div>
@@ -73,7 +73,7 @@ export function SupportModal({ open, onClose }: SupportModalProps) {
         >
           <span className="flex items-center gap-2 font-semibold">
             <Star className="h-4 w-4 text-academy-accent fill-academy-accent" />
-            Dukung gratis dengan memberi Star di GitHub
+            {t('support.star_github')}
           </span>
           <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
         </a>
@@ -83,7 +83,7 @@ export function SupportModal({ open, onClose }: SupportModalProps) {
           <div className="flex items-center gap-1.5 text-xs text-slate-400">
             <Heart className="h-3.5 w-3.5 text-rose-400 fill-rose-400" />
             <span>
-              Developed &amp; maintained by{' '}
+              {t('support.maintained_by')}{' '}
               <strong className="text-white">{siteConfig.creator.name}</strong>
             </span>
           </div>

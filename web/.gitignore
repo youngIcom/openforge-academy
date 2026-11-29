@@ -5,3 +5,4 @@ dist
 src/generated
 public/content-lessons
 public/content-assets
+*.tsbuildinfo
