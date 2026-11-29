@@ -120,16 +120,16 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
       </div>
 
       {/* Filters */}
-      <div className="rounded-2xl border border-academy-border bg-academy-surface p-4 space-y-3">
-        <div className="grid gap-3 md:grid-cols-[1fr_auto_auto_auto]">
-          <div className="relative">
+      <div className="rounded-2xl border border-academy-border bg-academy-surface p-3.5 sm:p-4 space-y-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_auto]">
+          <div className="relative min-w-0 sm:col-span-2 lg:col-span-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('catalog.search_placeholder')}
-              className="w-full rounded-xl border border-academy-border bg-academy-bg py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-academy-accent focus:outline-none"
+              className="w-full min-w-0 rounded-xl border border-academy-border bg-academy-bg py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-academy-accent focus:outline-none"
             />
           </div>
 
@@ -142,7 +142,7 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
               searchParams.delete('track')
               setSearchParams(searchParams)
             }}
-            className="rounded-xl border border-academy-border bg-academy-bg px-3 py-2 text-sm text-slate-200 focus:border-academy-accent focus:outline-none"
+            className="w-full min-w-0 max-w-full rounded-xl border border-academy-border bg-academy-bg px-3 py-2 text-sm text-slate-200 focus:border-academy-accent focus:outline-none"
           >
             <option value="all">{t('catalog.all_courses')}</option>
             {curriculum.courses.map((rawCo) => {
@@ -155,7 +155,7 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
             })}
           </select>
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <Filter className="h-4 w-4 text-slate-400 shrink-0" />
             <select
               value={selectedTrack}
@@ -165,7 +165,7 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
                 else searchParams.set('track', val)
                 setSearchParams(searchParams)
               }}
-              className="w-full rounded-xl border border-academy-border bg-academy-bg px-3 py-2 text-sm text-slate-200 focus:border-academy-accent focus:outline-none"
+              className="w-full min-w-0 max-w-full rounded-xl border border-academy-border bg-academy-bg px-3 py-2 text-sm text-slate-200 focus:border-academy-accent focus:outline-none"
             >
               <option value="all">{t('catalog.all_tracks')}</option>
               {availableTracks.map((rawTr) => {
@@ -182,7 +182,7 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
           <select
             value={difficultyFilter}
             onChange={(e) => setDifficultyFilter(e.target.value as Difficulty | 'all')}
-            className="rounded-xl border border-academy-border bg-academy-bg px-3 py-2 text-sm text-slate-200 focus:border-academy-accent focus:outline-none"
+            className="w-full min-w-0 max-w-full rounded-xl border border-academy-border bg-academy-bg px-3 py-2 text-sm text-slate-200 focus:border-academy-accent focus:outline-none sm:col-span-2 lg:col-span-1"
           >
             <option value="all">{t('catalog.all_levels')}</option>
             <option value="Beginner">{t('catalog.level_beginner')}</option>
@@ -308,7 +308,7 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
                         </div>
 
                         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pl-6 text-[11px] text-slate-400">
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span
                               className={`rounded border px-1.5 py-0.5 font-medium ${DIFFICULTY_STYLES[lesson.difficulty]}`}
                             >

@@ -57,8 +57,14 @@ export const en = {
   "track.syllabus": "Syllabus",
   "track.continue": "Continue Track",
   "track.start": "Start Track",
+  "track.deep-learning.icon": "Brain",
+  "track.deep-learning.accentColor": "cyan",
 
-  // Courses & Tracks Metadata
+  // Machine Learning & AI Engineering
+  "track.ml-engineering.icon": "Flame",
+  "track.ml-engineering.accentColor": "emerald",
+
+  // Catalog
   "course.deep-learning-andrew-ng.title": "Deep Learning Specialization (Andrew Ng)",
   "course.deep-learning-andrew-ng.subtitle": "Core neural networks, regularization, ML project strategy, CNNs, and sequence models.",
   "course.deep-learning-andrew-ng.level": "Beginner → Intermediate",

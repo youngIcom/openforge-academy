@@ -18,6 +18,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Square,
+  X,
 } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { MarkdownRenderer } from '../components/MarkdownRenderer'
@@ -77,6 +78,7 @@ export function LessonPage() {
     hasGradedLab(slug) ? 'lab' : 'checkpoints'
   )
   const [mobileView, setMobileView] = useState<MobileView>('lesson')
+  const [mobileSyllabusOpen, setMobileSyllabusOpen] = useState(false)
 
   const progress = getLessonProgress(slug)
   const gradedLab = hasGradedLab(slug)
@@ -84,6 +86,7 @@ export function LessonPage() {
   useEffect(() => {
     setActiveTab(hasGradedLab(slug) ? 'lab' : 'checkpoints')
     setMobileView('lesson')
+    setMobileSyllabusOpen(false)
   }, [slug])
 
   useEffect(() => {
@@ -246,30 +249,98 @@ export function LessonPage() {
 
   return (
     <div className="flex min-h-[calc(100vh-3.5rem)] flex-col">
-      {/* Mobile/Tablet View Switcher */}
-      <div className="flex lg:hidden items-center gap-1 border-b border-academy-border bg-academy-surface px-3 py-2 overflow-x-auto">
-        {(
-          [
-            ['lesson', t('lesson.tab_lesson')],
-            ['lab', gradedLab ? t('lesson.tab_lab') : t('lesson.tab_scratchpad')],
-            ['quiz', t('lesson.tab_quiz')],
-            ['checkpoints', t('lesson.tab_checkpoints')],
-          ] as const
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setMobileView(key)}
-            className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-              mobileView === key
-                ? 'bg-academy-accent text-slate-950'
-                : 'bg-academy-bg text-slate-300 border border-academy-border'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+      {/* Mobile/Tablet Sticky View Switcher */}
+      <div className="sticky top-[93px] md:top-14 z-20 flex lg:hidden items-center justify-between gap-2 border-b border-academy-border bg-academy-surface/95 px-3 py-2 backdrop-blur">
+        <div className="flex items-center gap-1 overflow-x-auto">
+          {(
+            [
+              ['lesson', t('lesson.tab_lesson')],
+              ['lab', gradedLab ? t('lesson.tab_lab') : t('lesson.tab_scratchpad')],
+              ['quiz', t('lesson.tab_quiz')],
+              ['checkpoints', t('lesson.tab_checkpoints')],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setMobileView(key)}
+              className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                mobileView === key
+                  ? 'bg-academy-accent text-slate-950'
+                  : 'bg-academy-bg text-slate-300 border border-academy-border'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setMobileSyllabusOpen(true)}
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-academy-border bg-academy-bg px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-500"
+          aria-label={t('lesson.syllabus')}
+        >
+          <PanelLeftOpen className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">{t('lesson.syllabus')}</span>
+        </button>
       </div>
+
+      {/* Mobile/Tablet Slide-Over Syllabus Drawer */}
+      {mobileSyllabusOpen && (
+        <div
+          className="fixed inset-0 z-50 flex bg-black/70 backdrop-blur-sm xl:hidden"
+          onClick={() => setMobileSyllabusOpen(false)}
+        >
+          <aside
+            className="flex h-full w-80 max-w-[85vw] flex-col border-r border-academy-border bg-academy-surface shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-academy-border px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  {t('lesson.track_syllabus', { num: track?.order ?? '' })}
+                </p>
+                <p className="truncate text-sm font-bold text-white">{track?.title}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileSyllabusOpen(false)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-academy-card hover:text-white"
+                aria-label="Close syllabus"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-2 space-y-1">
+              {trackLessons.map((item, idx) => {
+                const itemProgress = getLessonProgress(item.slug)
+                const isActive = item.slug === slug
+                return (
+                  <Link
+                    key={item.slug}
+                    to={`/lesson/${item.slug}`}
+                    onClick={() => setMobileSyllabusOpen(false)}
+                    className={`flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-xs transition-colors ${
+                      isActive
+                        ? 'bg-academy-card text-white border border-academy-border font-semibold'
+                        : 'text-slate-300 hover:bg-academy-card/50 hover:text-white'
+                    }`}
+                  >
+                    {itemProgress.status === 'completed' ? (
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-academy-mint" />
+                    ) : (
+                      <span className="mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border border-slate-600 text-[9px] text-slate-400">
+                        {idx + 1}
+                      </span>
+                    )}
+                    <span className="leading-snug">{item.title}</span>
+                  </Link>
+                )
+              })}
+            </div>
+          </aside>
+        </div>
+      )}
 
       <div className="mx-auto flex w-full max-w-[1600px] flex-1">
         {/* Left Collapsible Syllabus Sidebar */}
@@ -329,6 +400,14 @@ export function LessonPage() {
         >
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-academy-border pb-4">
             <div className="flex flex-wrap items-center gap-2 text-xs">
+              <button
+                type="button"
+                onClick={() => setMobileSyllabusOpen(true)}
+                className="hidden lg:inline-flex xl:hidden items-center gap-1.5 rounded-lg border border-academy-border bg-academy-surface px-2.5 py-1 text-slate-300 hover:text-white"
+              >
+                <PanelLeftOpen className="h-3.5 w-3.5" />
+                {t('lesson.syllabus')}
+              </button>
               {!sidebarOpen && (
                 <button
                   type="button"
@@ -495,7 +574,7 @@ export function LessonPage() {
 
       {/* Bottom Sticky Lesson Navigation Bar */}
       <footer className="sticky bottom-0 z-30 border-t border-academy-border bg-academy-surface/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
           <div>
             {prevLesson ? (
               <Link

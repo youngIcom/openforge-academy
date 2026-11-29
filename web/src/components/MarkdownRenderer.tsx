@@ -66,7 +66,7 @@ function CodeBlock({
           )}
         </button>
       </div>
-      <pre className="overflow-x-auto p-4 text-[13px] leading-relaxed">
+      <pre className="max-w-full overflow-x-auto p-3 sm:p-4 text-xs sm:text-[13px] leading-relaxed">
         <code className={className}>{children}</code>
       </pre>
     </div>
@@ -85,7 +85,7 @@ function resolveAssetSrc(src?: string): string | undefined {
 
 export function MarkdownRenderer({ markdown }: MarkdownRendererProps) {
   return (
-    <div className="prose prose-invert max-w-none prose-headings:scroll-mt-20 prose-headings:font-bold prose-headings:tracking-tight prose-h2:mt-10 prose-h2:border-b prose-h2:border-academy-border prose-h2:pb-2 prose-h2:text-xl prose-h3:text-lg prose-p:text-slate-200 prose-p:leading-7 prose-a:text-sky-400 prose-a:no-underline hover:prose-a:underline prose-strong:text-white prose-code:rounded prose-code:bg-academy-card prose-code:px-1.5 prose-code:py-0.5 prose-code:text-[13px] prose-code:text-amber-200 prose-code:before:content-none prose-code:after:content-none prose-pre:bg-transparent prose-pre:p-0 prose-blockquote:border-l-academy-accent prose-blockquote:bg-academy-surface/60 prose-blockquote:py-1 prose-blockquote:px-4 prose-blockquote:rounded-r-lg prose-li:text-slate-200 prose-th:bg-academy-card prose-th:px-3 prose-th:py-2 prose-td:px-3 prose-td:py-2 prose-tr:border-academy-border">
+    <div className="prose prose-invert max-w-none break-words [overflow-wrap:anywhere] prose-headings:scroll-mt-24 prose-headings:font-bold prose-headings:tracking-tight prose-h2:mt-10 prose-h2:border-b prose-h2:border-academy-border prose-h2:pb-2 prose-h2:text-lg sm:prose-h2:text-xl prose-h3:text-base sm:prose-h3:text-lg prose-p:text-slate-200 prose-p:leading-7 prose-a:break-words prose-a:text-sky-400 prose-a:no-underline hover:prose-a:underline prose-strong:text-white prose-code:break-words prose-code:rounded prose-code:bg-academy-card prose-code:px-1.5 prose-code:py-0.5 prose-code:text-[12.5px] sm:prose-code:text-[13px] prose-code:text-amber-200 prose-code:before:content-none prose-code:after:content-none prose-pre:bg-transparent prose-pre:p-0 prose-blockquote:border-l-academy-accent prose-blockquote:bg-academy-surface/60 prose-blockquote:py-1 prose-blockquote:px-4 prose-blockquote:rounded-r-lg prose-li:text-slate-200 prose-th:bg-academy-card prose-th:px-3 prose-th:py-2 prose-td:px-3 prose-td:py-2 prose-tr:border-academy-border">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[rehypeRaw, rehypeSlug, rehypeKatex, rehypeHighlight]}
@@ -128,7 +128,7 @@ export function MarkdownRenderer({ markdown }: MarkdownRendererProps) {
                 src={resolveAssetSrc(src)}
                 alt={alt ?? ''}
                 loading="lazy"
-                className="my-4 max-w-full rounded-xl border border-academy-border bg-academy-surface"
+                className="my-4 h-auto max-w-full float-none rounded-xl border border-academy-border bg-academy-surface"
                 {...props}
               />
             )

@@ -58,8 +58,12 @@ export const id: Record<TranslationKey, string> = {
   "track.syllabus": "Silabus",
   "track.continue": "Lanjutkan Jalur",
   "track.start": "Mulai Jalur",
+  "track.deep-learning.icon": "Brain",
+  "track.deep-learning.accentColor": "cyan",
+  "track.ml-engineering.icon": "Flame",
+  "track.ml-engineering.accentColor": "emerald",
 
-  // Courses & Tracks Metadata
+  // Catalog
   "course.deep-learning-andrew-ng.title": "Spesialisasi Deep Learning (Andrew Ng)",
   "course.deep-learning-andrew-ng.subtitle": "Dasar jaringan saraf tiruan, regularisasi, strategi proyek ML, CNN, dan model sekuensial.",
   "course.deep-learning-andrew-ng.level": "Pemula → Menengah",

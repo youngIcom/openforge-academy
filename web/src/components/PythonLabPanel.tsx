@@ -172,7 +172,7 @@ export function PythonLabPanel({ slug, lessonTitle, trackId }: PythonLabPanelPro
           </span>
         </div>
 
-        <div className="flex-1 min-h-[220px]">
+        <div className="h-[300px] sm:h-[360px] lg:h-full lg:flex-1 lg:min-h-[240px]">
           <Editor
             height="100%"
             defaultLanguage="python"
@@ -198,18 +198,18 @@ export function PythonLabPanel({ slug, lessonTitle, trackId }: PythonLabPanelPro
             type="button"
             onClick={handleReset}
             disabled={isBusy}
-            className="inline-flex items-center gap-1 rounded-lg border border-academy-border bg-academy-bg px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white disabled:opacity-50"
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-academy-border bg-academy-bg px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white disabled:opacity-50"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             {t('lab.reset')}
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => void execute(false)}
               disabled={isBusy}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-academy-border bg-academy-card px-3 py-1.5 text-xs font-semibold text-white hover:border-slate-500 disabled:opacity-50"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-academy-border bg-academy-card px-3 py-1.5 text-xs font-semibold text-white hover:border-slate-500 disabled:opacity-50"
             >
               <Play className="h-3.5 w-3.5" />
               {t('lab.run')}
@@ -219,7 +219,7 @@ export function PythonLabPanel({ slug, lessonTitle, trackId }: PythonLabPanelPro
                 type="button"
                 onClick={() => void execute(true)}
                 disabled={isBusy}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-academy-accent px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-yellow-300 disabled:opacity-50"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-academy-accent px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-yellow-300 disabled:opacity-50"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 {t('lab.check_tests')}
