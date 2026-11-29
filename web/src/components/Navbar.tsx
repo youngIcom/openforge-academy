@@ -53,7 +53,7 @@ export function Navbar({ onOpenSearch, onOpenAuth, onOpenSupport }: NavbarProps)
             </div>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="flex sm:flex-md items-center gap-1">
             <NavLink to="/" end className={navLinkClass}>
               <LayoutDashboard className="h-4 w-4" />
               {t('nav.dashboard')}

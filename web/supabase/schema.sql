@@ -102,3 +102,83 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
+
+-- 4. Website Ratings & Reviews (publicly readable, insertable by anon/authenticated)
+create table if not exists public.site_reviews (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
+  author_name text not null default 'Anonymous',
+  rating integer not null check (rating between 1 and 5),
+  comment text not null default '',
+  created_at timestamptz not null default now()
+);
+
+alter table public.site_reviews enable row level security;
+
+drop policy if exists "Anyone can view site reviews" on public.site_reviews;
+create policy "Anyone can view site reviews"
+  on public.site_reviews for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Anyone can submit a site review" on public.site_reviews;
+create policy "Anyone can submit a site review"
+  on public.site_reviews for insert
+  to anon, authenticated
+  with check (
+    rating between 1 and 5
+    and length(author_name) <= 80
+    and length(comment) <= 1000
+  );
+
+-- 5. Topic / Course Requests + Community Upvote RPC
+create table if not exists public.topic_requests (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
+  author_name text not null default 'Anonymous',
+  title text not null,
+  category text not null default 'Programming',
+  level text not null default 'Beginner',
+  details text not null default '',
+  upvotes integer not null default 1,
+  status text not null default 'open' check (status in ('open', 'planned', 'completed')),
+  created_at timestamptz not null default now()
+);
+
+alter table public.topic_requests enable row level security;
+
+drop policy if exists "Anyone can view topic requests" on public.topic_requests;
+create policy "Anyone can view topic requests"
+  on public.topic_requests for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Anyone can submit a topic request" on public.topic_requests;
+create policy "Anyone can submit a topic request"
+  on public.topic_requests for insert
+  to anon, authenticated
+  with check (
+    length(trim(title)) >= 3
+    and length(title) <= 120
+    and length(details) <= 1000
+  );
+
+create or replace function public.increment_topic_upvote(request_id uuid)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  new_count integer;
+begin
+  update public.topic_requests
+  set upvotes = upvotes + 1
+  where id = request_id
+  returning upvotes into new_count;
+
+  return coalesce(new_count, 0);
+end;
+$$;
+
+grant execute on function public.increment_topic_upvote(uuid) to anon, authenticated;

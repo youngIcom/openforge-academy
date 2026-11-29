@@ -1,4 +1,5 @@
-import { Coffee, Github, Heart, Linkedin } from 'lucide-react'
+import { Coffee, Github, Heart, Linkedin, MessageSquarePlus } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { siteConfig } from '../config/siteConfig'
 import { useLocale } from '../context/LocaleContext'
 
@@ -57,6 +58,14 @@ export function Footer({ onOpenSupport }: FooterProps) {
             <Linkedin className="h-3.5 w-3.5" />
             <span>LinkedIn</span>
           </a>
+
+          <Link
+            to="/#community-feedback"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-3 py-1.5 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/25 transition-colors"
+          >
+            <MessageSquarePlus className="h-3.5 w-3.5 text-indigo-300" />
+            <span>{t('footer.feedback_btn')}</span>
+          </Link>
 
           <button
             type="button"

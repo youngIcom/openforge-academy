@@ -7,22 +7,39 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          'supabase-vendor': ['@supabase/supabase-js'],
-          'markdown-vendor': [
-            'react-markdown',
-            'remark-gfm',
-            'remark-math',
-            'rehype-raw',
-            'rehype-slug',
-            'rehype-katex',
-            'rehype-highlight',
-            'highlight.js',
-            'katex',
-          ],
-          'monaco-vendor': ['@monaco-editor/react'],
-          'sentry-vendor': ['@sentry/react'],
+        manualChunks(id: string) {
+          if (!id.includes('node_modules')) return undefined
+          if (
+            id.includes('/react/') ||
+            id.includes('/react-dom/') ||
+            id.includes('/react-router') ||
+            id.includes('/@remix-run/router/')
+          ) {
+            return 'react-vendor'
+          }
+          if (id.includes('/@supabase/')) {
+            return 'supabase-vendor'
+          }
+          if (
+            id.includes('/react-markdown/') ||
+            id.includes('/remark-') ||
+            id.includes('/rehype-') ||
+            id.includes('/highlight.js/') ||
+            id.includes('/katex/') ||
+            id.includes('/mdast-') ||
+            id.includes('/hast-') ||
+            id.includes('/micromark') ||
+            id.includes('/unist-')
+          ) {
+            return 'markdown-vendor'
+          }
+          if (id.includes('/@monaco-editor/')) {
+            return 'monaco-vendor'
+          }
+          if (id.includes('/@sentry/')) {
+            return 'sentry-vendor'
+          }
+          return undefined
         },
       },
     },

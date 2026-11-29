@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowRight,
   Award,
@@ -13,7 +13,8 @@ import {
   Play,
   Sparkles,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { CommunityFeedbackSection } from '../components/CommunityFeedbackSection'
 import { useAuth } from '../context/AuthContext'
 import { useLocale } from '../context/LocaleContext'
 import { useProgress } from '../context/ProgressContext'
@@ -49,8 +50,18 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
     syncState,
   } = useProgress()
   const { locale, t } = useLocale()
+  const location = useLocation()
   const [selectedCourseId, setSelectedCourseId] = useState<string>('all')
   const totalGradedLabs = Object.keys(CURATED_LABS).length
+
+  useEffect(() => {
+    if (location.hash === '#community-feedback') {
+      const el = document.getElementById('community-feedback')
+      if (el) {
+        setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
+      }
+    }
+  }, [location.hash])
 
   const visibleTracks =
     selectedCourseId === 'all' ? curriculum.tracks : getCourseTracks(selectedCourseId)
@@ -440,6 +451,8 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
           })}
         </div>
       </section>
+
+      <CommunityFeedbackSection />
     </div>
   )
 }

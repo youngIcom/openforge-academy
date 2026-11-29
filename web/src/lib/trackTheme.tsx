@@ -20,18 +20,29 @@ export const TRACK_ICONS: Record<string, LucideIcon> = {
   Zap,
   Bug,
   BookOpen,
+  DeepLearning: Brain,
+  MLEngineering: Flame,
+}
+
+const CYAN_ACCENT = {
+  badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+  bar: 'bg-cyan-400',
+  border: 'hover:border-cyan-400/50',
+  text: 'text-cyan-300',
+}
+
+const EMERALD_ACCENT = {
+  badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+  bar: 'bg-emerald-400',
+  border: 'hover:border-emerald-400/50',
+  text: 'text-emerald-300',
 }
 
 export const TRACK_ACCENTS: Record<
   string,
   { badge: string; bar: string; border: string; text: string }
 > = {
-  cyan: {
-    badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
-    bar: 'bg-cyan-400',
-    border: 'hover:border-cyan-400/50',
-    text: 'text-cyan-300',
-  },
+  cyan: CYAN_ACCENT,
   amber: {
     badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
     bar: 'bg-amber-400',
@@ -50,12 +61,7 @@ export const TRACK_ACCENTS: Record<
     border: 'hover:border-indigo-400/50',
     text: 'text-indigo-300',
   },
-  emerald: {
-    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-    bar: 'bg-emerald-400',
-    border: 'hover:border-emerald-400/50',
-    text: 'text-emerald-300',
-  },
+  emerald: EMERALD_ACCENT,
   yellow: {
     badge: 'bg-yellow-500/15 text-yellow-300 border-yellow-500/30',
     bar: 'bg-yellow-400',
@@ -74,6 +80,8 @@ export const TRACK_ACCENTS: Record<
     border: 'hover:border-violet-400/50',
     text: 'text-violet-300',
   },
+  'deep-learning': CYAN_ACCENT,
+  'ml-engineering': EMERALD_ACCENT,
 }
 
 export const DIFFICULTY_STYLES: Record<Difficulty, string> = {
