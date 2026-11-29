@@ -1,0 +1,18 @@
+# Secrets & local environment
+web/.env
+web/.env.local
+web/.env.*.local
+
+# Build & dependencies
+web/node_modules/
+web/dist/
+
+# Generated curriculum & copied media assets (rebuilt automatically via `npm run content`)
+web/src/generated/
+web/public/content-lessons/
+web/public/content-assets/
+
+# Personal notes & OS artifacts
+GitHub Student Developer Pack Benefits*.csv
+.DS_Store
+*.log

@@ -1,0 +1,159 @@
+import {
+  Bookmark,
+  Cloud,
+  CloudOff,
+  Flame,
+  LayoutDashboard,
+  Library,
+  Loader2,
+  LogIn,
+  LogOut,
+  Search,
+  Terminal,
+} from 'lucide-react'
+import { Link, NavLink } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { useProgress } from '../context/ProgressContext'
+
+interface NavbarProps {
+  onOpenSearch: () => void
+  onOpenAuth: () => void
+}
+
+export function Navbar({ onOpenSearch, onOpenAuth }: NavbarProps) {
+  const { user, signOut } = useAuth()
+  const { streak, syncState, bookmarkCount } = useProgress()
+
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+      isActive
+        ? 'bg-academy-card text-academy-accent border border-academy-border'
+        : 'text-slate-300 hover:text-white hover:bg-academy-card/60'
+    }`
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-academy-border bg-academy-surface/95 backdrop-blur">
+      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="flex items-center gap-5">
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-academy-accent text-slate-950 font-bold shadow-sm">
+              <Terminal className="h-4 w-4" />
+            </div>
+            <div className="leading-tight">
+              <span className="font-bold tracking-tight text-white group-hover:text-academy-accent transition-colors">
+                OpenForge
+              </span>
+              <span className="ml-1.5 hidden sm:inline rounded bg-academy-card px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-academy-mint border border-academy-border">
+                Academy
+              </span>
+            </div>
+          </Link>
+
+          <nav className="hidden md:flex items-center gap-1">
+            <NavLink to="/" end className={navLinkClass}>
+              <LayoutDashboard className="h-4 w-4" />
+              Dashboard
+            </NavLink>
+            <NavLink to="/catalog" className={navLinkClass}>
+              <Library className="h-4 w-4" />
+              Catalog
+            </NavLink>
+            <NavLink to="/bookmarks" className={navLinkClass}>
+              <Bookmark className="h-4 w-4" />
+              Bookmarks
+              {bookmarkCount > 0 && (
+                <span className="ml-0.5 rounded-full bg-academy-border px-1.5 py-0.2 text-[11px] text-slate-200">
+                  {bookmarkCount}
+                </span>
+              )}
+            </NavLink>
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            className="flex items-center gap-2 rounded-lg border border-academy-border bg-academy-bg px-3 py-1.5 text-sm text-slate-400 hover:border-slate-500 hover:text-slate-200 transition-colors"
+          >
+            <Search className="h-4 w-4" />
+            <span className="hidden sm:inline">Search lessons...</span>
+            <kbd className="hidden lg:inline rounded bg-academy-card px-1.5 py-0.5 text-[11px] font-mono text-slate-400 border border-academy-border">
+              Ctrl K
+            </kbd>
+          </button>
+
+          <div
+            className="hidden sm:flex items-center gap-1.5 rounded-lg border border-academy-border bg-academy-card px-2.5 py-1.5 text-xs font-medium text-amber-300"
+            title={`Longest streak: ${streak.longestStreak} day(s)`}
+          >
+            <Flame className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+            <span>{streak.currentStreak}d</span>
+          </div>
+
+          {user ? (
+            <div className="flex items-center gap-2">
+              <div
+                className="hidden sm:flex items-center gap-1.5 rounded-lg border border-academy-border bg-academy-card px-2.5 py-1.5 text-xs"
+                title={
+                  syncState === 'synced'
+                    ? 'Progress synced to Supabase'
+                    : syncState === 'syncing'
+                      ? 'Syncing...'
+                      : 'Cloud sync error (saved locally)'
+                }
+              >
+                {syncState === 'syncing' ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-400" />
+                ) : syncState === 'error' ? (
+                  <CloudOff className="h-3.5 w-3.5 text-rose-400" />
+                ) : (
+                  <Cloud className="h-3.5 w-3.5 text-academy-mint" />
+                )}
+                <span className="max-w-[110px] truncate text-slate-200">
+                  {(user.user_metadata?.user_name as string) ||
+                    (user.user_metadata?.name as string) ||
+                    user.email}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-academy-border bg-academy-card px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white transition-colors"
+                title="Sign out"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden md:inline">Sign out</span>
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-academy-accent px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-yellow-300 transition-colors"
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              <span>Sync / Sign in</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Mobile bottom quick nav */}
+      <div className="flex md:hidden items-center justify-around border-t border-academy-border bg-academy-surface px-2 py-1.5">
+        <NavLink to="/" end className={navLinkClass}>
+          <LayoutDashboard className="h-4 w-4" />
+          Dashboard
+        </NavLink>
+        <NavLink to="/catalog" className={navLinkClass}>
+          <Library className="h-4 w-4" />
+          Catalog
+        </NavLink>
+        <NavLink to="/bookmarks" className={navLinkClass}>
+          <Bookmark className="h-4 w-4" />
+          Bookmarks
+        </NavLink>
+      </div>
+    </header>
+  )
+}
