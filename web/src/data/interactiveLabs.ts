@@ -495,6 +495,200 @@ def _t3():
 _run_case("fails on shape/length mismatch", _t3)
 `),
   },
+
+  'dl-part-1-neural-networks': {
+    id: 'dl-sigmoid-bce',
+    title: 'Sigmoid & Binary Cross-Entropy Loss Lab',
+    prompt:
+      'Implement `sigmoid(z)` (`1 / (1 + math.exp(-z))`) and `binary_cross_entropy(y_true, y_pred)` over lists of labels and probabilities (clamp `p` to `[1e-15, 1 - 1e-15]`).',
+    hint: 'Use `eps = 1e-15`, `p = min(max(p, eps), 1.0 - eps)`, and average `-(y * math.log(p) + (1 - y) * math.log(1 - p))` over `len(y_true)`.',
+    starterCode: `import math
+
+def sigmoid(z: float) -> float:
+    # TODO: Return 1 / (1 + exp(-z))
+    pass
+
+def binary_cross_entropy(y_true: list, y_pred: list) -> float:
+    # TODO: Return mean binary cross-entropy loss across all examples
+    pass
+
+print("sigmoid(0):", sigmoid(0.0))
+print("BCE:", round(binary_cross_entropy([1, 0], [0.9, 0.1]), 4))
+`,
+    solutionCode: `import math
+
+def sigmoid(z: float) -> float:
+    return 1.0 / (1.0 + math.exp(-z))
+
+def binary_cross_entropy(y_true: list, y_pred: list) -> float:
+    eps = 1e-15
+    total = 0.0
+    for y, p in zip(y_true, y_pred):
+        p_c = min(max(p, eps), 1.0 - eps)
+        total += -(y * math.log(p_c) + (1.0 - y) * math.log(1.0 - p_c))
+    return total / len(y_true)
+`,
+    testCode: makeTestHarness(`
+def _t1():
+    assert abs(sigmoid(0.0) - 0.5) < 1e-6
+    assert abs(sigmoid(2.0) - (1.0 / (1.0 + math.exp(-2.0)))) < 1e-6
+_run_case("sigmoid(0) == 0.5 and sigmoid(2.0) matches", _t1)
+
+def _t2():
+    loss = binary_cross_entropy([1, 0], [0.9, 0.1])
+    assert abs(loss - (-math.log(0.9))) < 1e-6
+_run_case("binary_cross_entropy exact loss", _t2)
+
+def _t3():
+    loss = binary_cross_entropy([1], [0.0])
+    assert math.isfinite(loss) and loss > 30.0
+_run_case("clamps probabilities to avoid log(0)", _t3)
+`),
+  },
+
+  'dl-part-2-improving-dnns': {
+    id: 'dl-l2-and-dropout',
+    title: 'L2 Regularization & Inverted Dropout Lab',
+    prompt:
+      'Implement `l2_regularization_term(weights, lambd, m)` (`(lambd / (2 * m)) * sum(w*w)`) and `inverted_dropout(activations, mask, keep_prob)` scaling active units by `1 / keep_prob`.',
+    hint: 'For inverted dropout: `[a * m_i / keep_prob for a, m_i in zip(activations, mask)]`.',
+    starterCode: `def l2_regularization_term(weights: list, lambd: float, m: int) -> float:
+    # TODO: Return (lambd / (2 * m)) * sum(w ** 2 for w in weights)
+    pass
+
+def inverted_dropout(activations: list, mask: list, keep_prob: float) -> list:
+    # TODO: Zero masked units and scale kept units by 1 / keep_prob
+    pass
+
+print("L2 penalty:", l2_regularization_term([1.0, -2.0], 0.1, 10))
+print("Dropout:", inverted_dropout([2.0, 4.0, 6.0], [1, 0, 1], 0.8))
+`,
+    solutionCode: `def l2_regularization_term(weights: list, lambd: float, m: int) -> float:
+    return (lambd / (2.0 * m)) * sum(w * w for w in weights)
+
+def inverted_dropout(activations: list, mask: list, keep_prob: float) -> list:
+    return [(a * m_i) / keep_prob for a, m_i in zip(activations, mask)]
+`,
+    testCode: makeTestHarness(`
+def _t1():
+    got = l2_regularization_term([3.0, 4.0], 0.2, 5)
+    assert abs(got - 0.5) < 1e-6
+_run_case("l2_regularization_term computes Frobenius penalty", _t1)
+
+def _t2():
+    got = inverted_dropout([2.0, 4.0, 6.0], [1, 0, 1], 0.5)
+    assert abs(got[0] - 4.0) < 1e-6 and got[1] == 0.0 and abs(got[2] - 12.0) < 1e-6
+_run_case("inverted_dropout preserves expected activation scale", _t2)
+`),
+  },
+
+  'dl-part-3-structuring-ml': {
+    id: 'dl-precision-recall-f1',
+    title: 'Precision, Recall & F1 Evaluation Lab',
+    prompt:
+      'Implement `classification_metrics(tp, fp, fn)` returning `(precision, recall, f1)`. Return `0.0` safely when a denominator is zero.',
+    hint: 'precision = tp / (tp + fp), recall = tp / (tp + fn), f1 = 2 * p * r / (p + r).',
+    starterCode: `def classification_metrics(tp: int, fp: int, fn: int) -> tuple:
+    # TODO: Return (precision, recall, f1) with zero-division guards
+    pass
+
+print("Metrics:", classification_metrics(40, 10, 10))
+`,
+    solutionCode: `def classification_metrics(tp: int, fp: int, fn: int) -> tuple:
+    precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+    recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+    f1 = (2.0 * precision * recall) / (precision + recall) if (precision + recall) > 0 else 0.0
+    return (precision, recall, f1)
+`,
+    testCode: makeTestHarness(`
+def _t1():
+    p, r, f1 = classification_metrics(40, 10, 30)
+    assert abs(p - 0.8) < 1e-6
+    assert abs(r - (40 / 70)) < 1e-6
+    expected_f1 = 2 * p * r / (p + r)
+    assert abs(f1 - expected_f1) < 1e-6
+_run_case("computes precision, recall, and F1", _t1)
+
+def _t2():
+    assert classification_metrics(0, 0, 0) == (0.0, 0.0, 0.0)
+_run_case("handles zero denominators safely", _t2)
+`),
+  },
+
+  'dl-part-4-cnns': {
+    id: 'dl-conv2d-output-shape',
+    title: 'Conv2D Output Shape & Padding Calculator',
+    prompt:
+      'Implement `conv2d_output_dim(n_in, kernel_size, padding=0, stride=1)` (`floor((n_in + 2*padding - kernel_size) / stride) + 1`) and `same_padding(kernel_size)` (`(kernel_size - 1) // 2`).',
+    hint: 'Use `math.floor((n_in + 2 * padding - kernel_size) / stride) + 1`.',
+    starterCode: `import math
+
+def conv2d_output_dim(n_in: int, kernel_size: int, padding: int = 0, stride: int = 1) -> int:
+    # TODO: Return output spatial dimension
+    pass
+
+def same_padding(kernel_size: int) -> int:
+    # TODO: Return symmetric padding for stride=1 to keep spatial size unchanged
+    pass
+
+print("32x32, k=3, p=1, s=2 ->", conv2d_output_dim(32, 3, padding=1, stride=2))
+`,
+    solutionCode: `import math
+
+def conv2d_output_dim(n_in: int, kernel_size: int, padding: int = 0, stride: int = 1) -> int:
+    return math.floor((n_in + 2 * padding - kernel_size) / stride) + 1
+
+def same_padding(kernel_size: int) -> int:
+    return (kernel_size - 1) // 2
+`,
+    testCode: makeTestHarness(`
+def _t1():
+    assert conv2d_output_dim(28, 5, padding=0, stride=1) == 24
+    assert conv2d_output_dim(32, 3, padding=1, stride=2) == 16
+_run_case("conv2d_output_dim handles valid & strided convolutions", _t1)
+
+def _t2():
+    p = same_padding(5)
+    assert p == 2 and conv2d_output_dim(64, 5, padding=p, stride=1) == 64
+_run_case("same_padding preserves spatial dimensions for stride=1", _t2)
+`),
+  },
+
+  'dl-part-5-sequence-models': {
+    id: 'dl-stable-softmax',
+    title: 'Numerically Stable Softmax (Sequence & Attention)',
+    prompt:
+      'Implement `stable_softmax(logits)` by subtracting `max(logits)` before computing `math.exp(...)` so large sequence/attention logits never overflow.',
+    hint: 'm = max(logits); exps = [math.exp(x - m) for x in logits]; total = sum(exps); return [e / total for e in exps].',
+    starterCode: `import math
+
+def stable_softmax(logits: list) -> list:
+    # TODO: Subtract max(logits) and return normalized probabilities summing to 1.0
+    pass
+
+print("Softmax:", [round(p, 4) for p in stable_softmax([1000.0, 1001.0, 999.0])])
+`,
+    solutionCode: `import math
+
+def stable_softmax(logits: list) -> list:
+    m = max(logits)
+    exps = [math.exp(x - m) for x in logits]
+    total = sum(exps)
+    return [e / total for e in exps]
+`,
+    testCode: makeTestHarness(`
+def _t1():
+    probs = stable_softmax([1.0, 2.0, 3.0])
+    assert abs(sum(probs) - 1.0) < 1e-6
+    assert probs[2] > probs[1] > probs[0]
+_run_case("probabilities sum to 1 and preserve order", _t1)
+
+def _t2():
+    probs = stable_softmax([10000.0, 10000.0])
+    assert abs(probs[0] - 0.5) < 1e-6 and abs(probs[1] - 0.5) < 1e-6
+_run_case("large logits do not overflow", _t2)
+`),
+  },
 }
 
 export const CURATED_QUIZZES: Record<string, QuizQuestion[]> = {
@@ -910,6 +1104,196 @@ export const CURATED_QUIZZES: Record<string, QuizQuestion[]> = {
       explanation: 'When `b` is near 0, pure relative tolerance becomes impossibly strict; `atol` sets a floor for near-zero values.',
     },
   ],
+
+  'dl-part-1-neural-networks': [
+    {
+      id: 'dl1_1',
+      question: 'Why must a multi-layer neural network use non-linear activation functions (ReLU, tanh, GELU) in hidden layers?',
+      options: [
+        'Composing purely linear layers collapses into a single linear transformation',
+        'Linear layers cannot be multiplied as matrices',
+        'Non-linear activations eliminate the need for weights',
+        'GPUs only execute ReLU instructions',
+      ],
+      correctIndex: 0,
+      explanation: 'Any composition of linear functions is still linear, so hidden layers add zero expressive power without non-linearities.',
+    },
+    {
+      id: 'dl1_2',
+      question: 'Why is random weight initialization (not all zeros) required for multi-unit hidden layers?',
+      options: [
+        'All-zero initialization causes symmetry where every hidden unit computes the exact same feature and gradient',
+        'Zero weights cause syntax errors in NumPy',
+        'Random weights double the learning rate',
+        'Bias terms must always equal 1',
+      ],
+      correctIndex: 0,
+      explanation: 'Breaking symmetry ensures different neurons learn distinct features during backpropagation.',
+    },
+    {
+      id: 'dl1_3',
+      question: 'What is the main advantage of vectorizing forward/backward passes over `m` training examples instead of Python `for` loops?',
+      options: [
+        'SIMD/GPU matrix operations run orders of magnitude faster than explicit Python loops',
+        'Vectorization reduces dataset size on disk',
+        'It removes the cost function',
+        'It eliminates validation error automatically',
+      ],
+      correctIndex: 0,
+      explanation: 'Vectorized BLAS/GPU matrix operations execute in parallel across thousands of cores without Python interpreter overhead.',
+    },
+  ],
+
+  'dl-part-2-improving-dnns': [
+    {
+      id: 'dl2_1',
+      question: 'If your model has 1% training error and 15% dev/validation error (vs. ~0.5% human error), what is the primary issue?',
+      options: ['High variance (overfitting)', 'High bias (underfitting)', 'Wrong test set format', 'Vanishing learning rate'],
+      correctIndex: 0,
+      explanation: 'A large gap between training error and dev error indicates high variance; regularization or more training data helps.',
+    },
+    {
+      id: 'dl2_2',
+      question: 'Why does Batch Normalization speed up and stabilize deep network training?',
+      options: [
+        'It normalizes layer pre-activations across each mini-batch and smooths the optimization landscape',
+        'It deletes half of the network layers',
+        'It converts classification into clustering',
+        'It removes the need for an optimizer',
+      ],
+      correctIndex: 0,
+      explanation: 'By keeping activation distributions bounded and well-conditioned, higher learning rates work reliably.',
+    },
+    {
+      id: 'dl2_3',
+      question: 'What happens in inverted dropout during inference (test time)?',
+      options: [
+        'No units are dropped and no extra scaling is needed because training activations were already divided by `keep_prob`',
+        'Every unit is multiplied by 0',
+        'Dropout rate is doubled',
+        'Weights are re-initialized randomly',
+      ],
+      correctIndex: 0,
+      explanation: 'Scaling by `1 / keep_prob` during training keeps expected activation magnitudes identical at test time.',
+    },
+  ],
+
+  'dl-part-3-structuring-ml': [
+    {
+      id: 'dl3_1',
+      question: 'Why does Andrew Ng recommend picking a single-number evaluation metric (plus optional satisficing constraints)?',
+      options: [
+        'It lets teams rank and compare model iterations unambiguously and quickly',
+        'It guarantees 100% accuracy',
+        'It removes the need for a dev set',
+        'It prevents overfitting on the training set',
+      ],
+      correctIndex: 0,
+      explanation: 'Combining metrics like Precision and Recall into F1 (while bounding latency as a satisficing metric) speeds up iteration.',
+    },
+    {
+      id: 'dl3_2',
+      question: 'What is the golden rule for choosing your Dev and Test sets?',
+      options: [
+        'Dev and Test sets must come from the same distribution you care about in production',
+        'Test set should come from an easier synthetic distribution',
+        'Dev set should be identical to the training set',
+        'Only 5 examples are needed in the Dev set',
+      ],
+      correctIndex: 0,
+      explanation: 'If dev/test come from a different distribution than real traffic, your team will optimize for the wrong target.',
+    },
+    {
+      id: 'dl3_3',
+      question: 'When doing error analysis on 100 misclassified dev examples, what does counting error categories reveal?',
+      options: [
+        'Which error source gives the highest ceiling improvement for your engineering effort',
+        'Which GPU driver version to install',
+        'Exact test set labels',
+        'Minimum batch size',
+      ],
+      correctIndex: 0,
+      explanation: 'Quantifying what percentage of errors come from each failure mode prioritizes high-impact fixes.',
+    },
+  ],
+
+  'dl-part-4-cnns': [
+    {
+      id: 'dl4_1',
+      question: 'Why do ResNet skip (residual) connections allow training networks with 100+ layers?',
+      options: [
+        'They provide a direct identity gradient path so gradients flow easily without vanishing',
+        'They remove all convolutions',
+        'They shrink image resolution to 1x1 immediately',
+        'They replace backpropagation with k-means',
+      ],
+      correctIndex: 0,
+      explanation: 'Learning `F(x) + x` makes identity mappings trivial and prevents degradation in very deep networks.',
+    },
+    {
+      id: 'dl4_2',
+      question: 'What is the main purpose of `1x1` convolutions (Network-in-Network / Inception bottlenecks)?',
+      options: [
+        'Channel-wise projection to reduce (or expand) depth/compute before expensive 3x3 or 5x5 convolutions',
+        'Rotating images by 90 degrees',
+        'Computing text embeddings',
+        'Increasing spatial width by 2x',
+      ],
+      correctIndex: 0,
+      explanation: '`1x1` convs mix features across channels cheaply and dramatically reduce FLOPs in bottleneck blocks.',
+    },
+    {
+      id: 'dl4_3',
+      question: 'In Triplet Loss for Face Recognition (`||f(A) - f(P)||^2 - ||f(A) - f(N)||^2 + alpha <= 0`), what prevents the trivial `f(x) = 0` collapse?',
+      options: [
+        'The margin `alpha` enforces a minimum separation between positive and negative pairs',
+        'Removing the anchor image',
+        'Using 0 channels',
+        'Setting learning rate to 0',
+      ],
+      correctIndex: 0,
+      explanation: 'Requiring `d(A, P) + alpha <= d(A, N)` forces embeddings of different identities apart by at least `alpha`.',
+    },
+  ],
+
+  'dl-part-5-sequence-models': [
+    {
+      id: 'dl5_1',
+      question: 'How do GRU and LSTM cells solve the vanishing gradient problem across long sequences compared to vanilla RNNs?',
+      options: [
+        'Additive cell/memory update paths controlled by update/forget gates preserve gradients over many steps',
+        'They drop every other token',
+        'They process images only',
+        'They replace tanh with step functions',
+      ],
+      correctIndex: 0,
+      explanation: 'Gated additive state updates create highway-like paths across time steps without repeated multiplicative shrinkage.',
+    },
+    {
+      id: 'dl5_2',
+      question: 'Why did Attention mechanisms outperform fixed-length encoder-decoder RNNs on long translation sentences?',
+      options: [
+        'The decoder can attend directly to relevant source hidden states instead of compressing the whole sentence into one fixed vector',
+        'Attention uses 0 parameters',
+        'Attention removes positional information',
+        'Attention runs without softmax',
+      ],
+      correctIndex: 0,
+      explanation: 'Dynamic attention weights eliminate the single-vector information bottleneck on long inputs.',
+    },
+    {
+      id: 'dl5_3',
+      question: 'In Transformer self-attention, why are dot products `Q * K^T` divided by `sqrt(d_k)` before softmax?',
+      options: [
+        'To keep dot-product variance near 1 so softmax does not saturate into tiny gradients for large `d_k`',
+        'To double the sequence length',
+        'To convert floats to integers',
+        'To sort tokens alphabetically',
+      ],
+      correctIndex: 0,
+      explanation: 'Without scaling by `1 / sqrt(d_k)`, large `d_k` pushes softmax inputs into extreme regions with near-zero gradients.',
+    },
+  ],
 }
 
 export const TRACK_FALLBACK_QUIZZES: Record<string, QuizQuestion[]> = {
@@ -1063,6 +1447,32 @@ export const TRACK_FALLBACK_QUIZZES: Record<string, QuizQuestion[]> = {
       ],
       correctIndex: 0,
       explanation: 'The `build/` tooling converts `chapters-md.txt` into HTML, PDF, and EPUB formats.',
+    },
+  ],
+  'deep-learning': [
+    {
+      id: 'dl_fb1',
+      question: 'What are the 5 courses covered in Andrew Ng’s Deep Learning Specialization?',
+      options: [
+        'Neural Networks & DL, Improving DNNs, Structuring ML Projects, CNNs, and Sequence Models',
+        'HTML, CSS, PHP, SQL, and Docker',
+        'Only Linear Regression and K-Means',
+        'Operating Systems and Compilers',
+      ],
+      correctIndex: 0,
+      explanation: 'The specialization progresses from neural net fundamentals and regularization through project strategy, CNNs, and sequence/attention models.',
+    },
+    {
+      id: 'dl_fb2',
+      question: 'Which rule helps teams iterate faster when building real-world deep learning systems?',
+      options: [
+        'Establish a single-number evaluation metric + fast train/dev/test workflow before tuning complex architectures',
+        'Wait 6 months before running the first baseline',
+        'Tune hyperparameters on the test set directly',
+        'Avoid error analysis',
+      ],
+      correctIndex: 0,
+      explanation: 'Build a simple baseline quickly, measure on a clean dev set, and use error analysis to guide improvements.',
     },
   ],
 }

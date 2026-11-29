@@ -41,9 +41,15 @@ export const en = {
   "stats.synced_desc": "Synced across your devices",
   "stats.local_desc": "Click to enable GitHub cloud sync",
 
-  // Home Track Section
-  "track_section.title": "Featured Path: Machine Learning & AI Engineering",
-  "track_section.desc": "Master the full ML & AI systems stack — with more Programming & Systems paths coming soon.",
+  // Home Track & Course Sections
+  "courses.section_title": "Available Courses",
+  "courses.section_desc": "Pick a structured curriculum path or explore all tracks below.",
+  "courses.all_courses": "All Courses",
+  "courses.explore_course": "Filter Tracks",
+  "courses.open_catalog": "Open Course",
+  "courses.meta": "{tracks} track{plural} • {lessons} lessons • {minutes}m",
+  "track_section.title": "Learning Tracks",
+  "track_section.desc": "Follow the curriculum in sequence or jump straight to the topic you need.",
   "track_section.view_all": "View all {total} lessons →",
   "track.track_num": "Track {num}",
   "track.lessons_meta": "{count} lesson{plural} • {minutes}m",
@@ -59,6 +65,7 @@ export const en = {
   "catalog.bookmarks_desc": "Your saved chapters for quick reference.",
   "catalog.showing": "Showing {count} lesson{plural}",
   "catalog.search_placeholder": "Filter by topic, heading, or file path...",
+  "catalog.all_courses": "All Courses",
   "catalog.all_tracks": "All Tracks",
   "catalog.all_levels": "All Levels",
   "catalog.level_beginner": "Beginner",
@@ -96,7 +103,7 @@ export const en = {
   "lesson.checkpoints_empty": "Read through this chapter and click \"Mark Complete\" below when ready.",
   "lesson.prev": "Prev",
   "lesson.next": "Next Lesson",
-  "lesson.meta": "Lesson {order} of 48",
+  "lesson.meta": "Lesson {order} of {total}",
   "lesson.completed": "Completed",
   "lesson.complete_and_next": "Complete & Next",
   "lesson.mark_complete": "Mark Complete",
@@ -104,7 +111,7 @@ export const en = {
   "lesson.track_syllabus": "Track {num} Syllabus",
 
   // Search Modal
-  "search.placeholder": "Search 48 lessons, topics, SLURM, NCCL, dtype, KV cache...",
+  "search.placeholder": "Search {total} lessons, CNN, RNN, SLURM, NCCL, dtype...",
   "search.no_match": "No lessons matching \"{query}\".",
 
   // Auth Modal

@@ -6,14 +6,40 @@ import GithubSlugger from 'github-slugger'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const WEB_ROOT = path.resolve(__dirname, '..')
-const CONTENT_ROOT = path.resolve(WEB_ROOT, '..', 'ml-engineering')
+const REPO_ROOT = path.resolve(WEB_ROOT, '..')
+const ML_ENG_ROOT = path.join(REPO_ROOT, 'ml-engineering')
+const ANDREW_NG_ROOT = path.join(REPO_ROOT, 'Andrew-NG-Notes')
 const GENERATED_DIR = path.join(WEB_ROOT, 'src', 'generated')
 const LESSONS_OUT_DIR = path.join(WEB_ROOT, 'public', 'content-lessons')
 const ASSETS_OUT_DIR = path.join(WEB_ROOT, 'public', 'content-assets')
 
+const COURSE_DEFINITIONS = [
+  {
+    id: 'deep-learning-andrew-ng',
+    order: 1,
+    title: 'Deep Learning Specialization (Andrew Ng)',
+    subtitle:
+      'Core neural networks, regularization, ML project strategy, CNNs, and sequence models.',
+    level: 'Beginner → Intermediate',
+    attribution: 'Andrew Ng / DeepLearning.ai Notes (ashishpatel26/Andrew-NG-Notes)',
+    repoUrl: 'https://github.com/ashishpatel26/Andrew-NG-Notes',
+  },
+  {
+    id: 'ml-engineering',
+    order: 2,
+    title: 'Machine Learning & AI Engineering',
+    subtitle:
+      'Production LLM/VLM systems: GPU hardware, SLURM orchestration, distributed training, and inference.',
+    level: 'Intermediate → Advanced',
+    attribution: 'Stas Bekman — Machine Learning Engineering Open Book',
+    repoUrl: 'https://github.com/stas00/ml-engineering',
+  },
+]
+
 const TRACK_DEFINITIONS = [
   {
     id: 'foundations',
+    courseId: 'ml-engineering',
     order: 1,
     title: 'Foundations & Strategy',
     subtitle: 'Big-picture ML engineering mindset, cloud selection, and GPU upgrade economics.',
@@ -22,14 +48,17 @@ const TRACK_DEFINITIONS = [
   },
   {
     id: 'hardware',
+    courseId: 'ml-engineering',
     order: 2,
     title: 'Hardware & Infrastructure',
-    subtitle: 'Accelerators (NVIDIA/AMD), CPUs, memory hierarchy, storage I/O, and high-speed networking.',
+    subtitle:
+      'Accelerators (NVIDIA/AMD), CPUs, memory hierarchy, storage I/O, and high-speed networking.',
     icon: 'Cpu',
     accentColor: 'sky',
   },
   {
     id: 'orchestration',
+    courseId: 'ml-engineering',
     order: 3,
     title: 'Cluster Orchestration',
     subtitle: 'SLURM administration, job launchers, cluster performance, and Kubernetes workflows.',
@@ -38,14 +67,17 @@ const TRACK_DEFINITIONS = [
   },
   {
     id: 'training',
+    courseId: 'ml-engineering',
     order: 4,
     title: 'Model Training',
-    subtitle: 'Parallelism, dtypes, hyperparameters, fault tolerance, instabilities, and checkpoints.',
+    subtitle:
+      'Parallelism, dtypes, hyperparameters, fault tolerance, instabilities, and checkpoints.',
     icon: 'Flame',
     accentColor: 'emerald',
   },
   {
     id: 'inference',
+    courseId: 'ml-engineering',
     order: 5,
     title: 'Model Inference',
     subtitle: 'KV cache sizing, throughput vs. latency tradeoffs, and serving architectures.',
@@ -54,6 +86,7 @@ const TRACK_DEFINITIONS = [
   },
   {
     id: 'development',
+    courseId: 'ml-engineering',
     order: 6,
     title: 'Debugging & Testing',
     subtitle: 'PyTorch & NCCL troubleshooting, tiny synthetic models, and test automation.',
@@ -62,17 +95,67 @@ const TRACK_DEFINITIONS = [
   },
   {
     id: 'resources',
+    courseId: 'ml-engineering',
     order: 7,
     title: 'Resources & Appendices',
     subtitle: 'Chronicles, lessons learned, contributors, and ebook build tooling.',
     icon: 'BookOpen',
     accentColor: 'violet',
   },
+  {
+    id: 'deep-learning',
+    courseId: 'deep-learning-andrew-ng',
+    order: 8,
+    title: 'Deep Learning Specialization',
+    subtitle:
+      'Andrew Ng Deep Learning Specialization notes: Neural Nets, Tuning, Structuring, CNNs & RNNs.',
+    icon: 'Brain',
+    accentColor: 'cyan',
+  },
+]
+
+const ANDREW_NG_CHAPTERS = [
+  {
+    relPath: 'README.md',
+    slug: 'dl-overview',
+    titleOverride: 'Deep Learning Specialization — Overview & Lectures',
+    difficulty: 'Beginner',
+  },
+  {
+    relPath: 'andrewng-p-1-neural-network-deep-learning.md',
+    slug: 'dl-part-1-neural-networks',
+    titleOverride: 'Part 1: Neural Networks and Deep Learning',
+    difficulty: 'Beginner',
+  },
+  {
+    relPath: 'andrewng-p-2-improving-deep-learning-network.md',
+    slug: 'dl-part-2-improving-dnns',
+    titleOverride: 'Part 2: Improving Deep Neural Networks (Tuning & Regularization)',
+    difficulty: 'Intermediate',
+  },
+  {
+    relPath: 'andrewng-p-3-structuring-ml-projects.md',
+    slug: 'dl-part-3-structuring-ml',
+    titleOverride: 'Part 3: Structuring Machine Learning Projects',
+    difficulty: 'Intermediate',
+  },
+  {
+    relPath: 'andrewng-p-4-convolutional-neural-network.md',
+    slug: 'dl-part-4-cnns',
+    titleOverride: 'Part 4: Convolutional Neural Networks (CNN)',
+    difficulty: 'Intermediate',
+  },
+  {
+    relPath: 'andrewng-p-5-sequence-models.md',
+    slug: 'dl-part-5-sequence-models',
+    titleOverride: 'Part 5: Sequence Models (RNN, LSTM & Attention)',
+    difficulty: 'Advanced',
+  },
 ]
 
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.svg', '.gif', '.webp'])
 
-function assignTrack(relPath) {
+function assignMlEngTrack(relPath) {
   if (relPath === 'README.md' || relPath.startsWith('insights/')) return 'foundations'
   if (
     relPath.startsWith('compute/') ||
@@ -88,7 +171,7 @@ function assignTrack(relPath) {
   return 'resources'
 }
 
-function assignDifficulty(relPath, trackId) {
+function assignMlEngDifficulty(relPath, trackId) {
   const advancedExact = new Set([
     'compute/accelerator/nvidia/debug.md',
     'compute/accelerator/amd/debug.md',
@@ -117,11 +200,9 @@ function assignDifficulty(relPath, trackId) {
   return 'Intermediate'
 }
 
-function makeSlug(relPath) {
+function makeMlEngSlug(relPath) {
   if (relPath === 'README.md') return 'overview'
-  let cleaned = relPath
-    .replace(/\/README\.md$/i, '')
-    .replace(/\.md$/i, '')
+  const cleaned = relPath.replace(/\/README\.md$/i, '').replace(/\.md$/i, '')
   return cleaned.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 }
 
@@ -179,7 +260,7 @@ function stripLeadingH1(markdown) {
   return markdown
 }
 
-function extractExcerpt(markdown) {
+function extractExcerpt(markdown, fallback) {
   const lines = markdown.split(/\r?\n/)
   let inFence = false
   let inComment = false
@@ -215,7 +296,9 @@ function extractExcerpt(markdown) {
       line.startsWith('|') ||
       line.startsWith('---') ||
       line.startsWith('***') ||
-      line.startsWith('>')
+      line.startsWith('>') ||
+      line.startsWith('* ') ||
+      line.startsWith('- ')
     ) {
       if (para.length > 0) break
       continue
@@ -225,7 +308,7 @@ function extractExcerpt(markdown) {
   }
 
   const clean = stripInlineMarkdown(para.join(' '))
-  if (!clean) return 'Technical reference chapter from the Machine Learning Engineering Open Book.'
+  if (!clean) return fallback
   return clean.length > 190 ? clean.slice(0, 187).trimEnd() + '...' : clean
 }
 
@@ -261,15 +344,14 @@ function countWords(markdown) {
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/[#*_`[\]()>|~-]/g, ' ')
-  const tokens = plain.trim().split(/\s+/).filter(Boolean)
-  return tokens.length
+  return plain.trim().split(/\s+/).filter(Boolean).length
 }
 
 function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true })
 }
 
-function copyLocalImage(relFilePath, rawSrc, copiedAssets, missingAssets) {
+function copyLocalImage(contentRoot, relFilePath, rawSrc, copiedAssets, missingAssets) {
   const cleanedSrc = rawSrc.trim().replace(/^<|>$/g, '')
   if (
     !cleanedSrc ||
@@ -289,7 +371,7 @@ function copyLocalImage(relFilePath, rawSrc, copiedAssets, missingAssets) {
     return null
   }
 
-  const srcDiskPath = path.join(CONTENT_ROOT, resolved)
+  const srcDiskPath = path.join(contentRoot, resolved)
   if (!fs.existsSync(srcDiskPath) || !fs.statSync(srcDiskPath).isFile()) {
     missingAssets.push({ chapter: relFilePath, src: rawSrc, resolved })
     return null
@@ -305,48 +387,67 @@ function copyLocalImage(relFilePath, rawSrc, copiedAssets, missingAssets) {
   return `content-assets/${resolved}`
 }
 
-function resolveNonImageLink(relFilePath, rawHref, pathToSlug) {
+function resolveLink({
+  contentRoot,
+  repoBaseUrl,
+  relFilePath,
+  rawHref,
+  pathToSlug,
+  githubBlobPrefix,
+}) {
   const trimmed = rawHref.trim()
-  if (
-    !trimmed ||
-    trimmed.startsWith('http://') ||
-    trimmed.startsWith('https://') ||
-    trimmed.startsWith('mailto:') ||
-    trimmed.startsWith('#')
-  ) {
+  if (!trimmed || trimmed.startsWith('mailto:') || trimmed.startsWith('#')) {
+    return rawHref
+  }
+
+  // Rewrite GitHub links pointing to ingested course chapters back to internal /lesson/ routes
+  if (githubBlobPrefix && trimmed.startsWith(githubBlobPrefix)) {
+    const sub = trimmed.slice(githubBlobPrefix.length)
+    const hashIdx = sub.indexOf('#')
+    const pathPart = (hashIdx >= 0 ? sub.slice(0, hashIdx) : sub).replace(/^\/+/, '')
+    const anchor = hashIdx >= 0 ? sub.slice(hashIdx + 1) : ''
+    if (pathToSlug.has(pathPart)) {
+      return `/lesson/${pathToSlug.get(pathPart)}${anchor ? `#${anchor}` : ''}`
+    }
+    return rawHref
+  }
+
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
     return rawHref
   }
 
   const hashIdx = trimmed.indexOf('#')
   const pathPart = hashIdx >= 0 ? trimmed.slice(0, hashIdx) : trimmed
   const anchor = hashIdx >= 0 ? trimmed.slice(hashIdx + 1) : ''
-
   if (!pathPart) return rawHref
 
   const dir = path.posix.dirname(relFilePath)
   let resolved = path.posix.normalize(dir === '.' ? pathPart : path.posix.join(dir, pathPart))
   resolved = resolved.replace(/\/$/, '')
 
-  const candidates = [
-    resolved,
-    `${resolved}.md`,
-    `${resolved}/README.md`,
-  ]
-
+  const candidates = [resolved, `${resolved}.md`, `${resolved}/README.md`]
   for (const candidate of candidates) {
     if (pathToSlug.has(candidate)) {
-      const targetSlug = pathToSlug.get(candidate)
-      return `/lesson/${targetSlug}${anchor ? `#${anchor}` : ''}`
+      return `/lesson/${pathToSlug.get(candidate)}${anchor ? `#${anchor}` : ''}`
     }
   }
 
-  const diskCandidate = path.join(CONTENT_ROOT, resolved)
+  const diskCandidate = path.join(contentRoot, resolved)
   const isDir = fs.existsSync(diskCandidate) && fs.statSync(diskCandidate).isDirectory()
   const ghMode = isDir ? 'tree' : 'blob'
-  return `https://github.com/stas00/ml-engineering/${ghMode}/master/${resolved}${anchor ? `#${anchor}` : ''}`
+  return `${repoBaseUrl}/${ghMode}/master/${resolved}${anchor ? `#${anchor}` : ''}`
 }
 
-function transformMarkdown(markdown, relFilePath, pathToSlug, copiedAssets, missingAssets) {
+function transformMarkdown({
+  markdown,
+  contentRoot,
+  repoBaseUrl,
+  relFilePath,
+  pathToSlug,
+  githubBlobPrefix,
+  copiedAssets,
+  missingAssets,
+}) {
   const lines = markdown.split(/\r?\n/)
   let inFence = false
   const outLines = []
@@ -363,30 +464,34 @@ function transformMarkdown(markdown, relFilePath, pathToSlug, copiedAssets, miss
       continue
     }
 
-    // Rewrite HTML <img ... src="...">
     let updated = line.replace(
       /(<img\b[^>]*?\bsrc=["'])([^"']+)(["'][^>]*>)/gi,
       (full, prefix, src, suffix) => {
-        const rewritten = copyLocalImage(relFilePath, src, copiedAssets, missingAssets)
+        const rewritten = copyLocalImage(contentRoot, relFilePath, src, copiedAssets, missingAssets)
         return rewritten ? `${prefix}${rewritten}${suffix}` : full
       }
     )
 
-    // Rewrite Markdown images ![alt](target)
     updated = updated.replace(
       /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g,
       (full, alt, src, title) => {
-        const rewritten = copyLocalImage(relFilePath, src, copiedAssets, missingAssets)
+        const rewritten = copyLocalImage(contentRoot, relFilePath, src, copiedAssets, missingAssets)
         if (!rewritten) return full
         return title ? `![${alt}](${rewritten} "${title}")` : `![${alt}](${rewritten})`
       }
     )
 
-    // Rewrite non-image Markdown links [text](href)
     updated = updated.replace(
       /(?<!!)\[([^\]]+)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g,
       (full, text, href, title) => {
-        const rewritten = resolveNonImageLink(relFilePath, href, pathToSlug)
+        const rewritten = resolveLink({
+          contentRoot,
+          repoBaseUrl,
+          relFilePath,
+          rawHref: href,
+          pathToSlug,
+          githubBlobPrefix,
+        })
         if (rewritten === href) return full
         return title ? `[${text}](${rewritten} "${title}")` : `[${text}](${rewritten})`
       }
@@ -398,35 +503,27 @@ function transformMarkdown(markdown, relFilePath, pathToSlug, copiedAssets, miss
   return outLines.join('\n')
 }
 
-function main() {
-  if (!fs.existsSync(CONTENT_ROOT)) {
-    throw new Error(`ml-engineering directory not found at ${CONTENT_ROOT}`)
+function ingestMlEngineering(copiedAssets, missingAssets) {
+  if (!fs.existsSync(ML_ENG_ROOT)) {
+    throw new Error(`ml-engineering directory not found at ${ML_ENG_ROOT}`)
   }
 
-  const chaptersListPath = path.join(CONTENT_ROOT, 'chapters-md.txt')
+  const chaptersListPath = path.join(ML_ENG_ROOT, 'chapters-md.txt')
   const chapterPaths = fs
     .readFileSync(chaptersListPath, 'utf8')
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean)
 
-  // Clean output directories for deterministic builds
-  fs.rmSync(GENERATED_DIR, { recursive: true, force: true })
-  fs.rmSync(LESSONS_OUT_DIR, { recursive: true, force: true })
-  fs.rmSync(ASSETS_OUT_DIR, { recursive: true, force: true })
-  ensureDir(GENERATED_DIR)
-  ensureDir(LESSONS_OUT_DIR)
-  ensureDir(ASSETS_OUT_DIR)
-
   const pathToSlug = new Map()
   const slugSet = new Set()
 
   const initialItems = chapterPaths.map((relPath) => {
-    const diskPath = path.join(CONTENT_ROOT, relPath)
+    const diskPath = path.join(ML_ENG_ROOT, relPath)
     if (!fs.existsSync(diskPath)) {
       throw new Error(`Missing chapter referenced in chapters-md.txt: ${relPath}`)
     }
-    const slug = makeSlug(relPath)
+    const slug = makeMlEngSlug(relPath)
     if (slugSet.has(slug)) {
       throw new Error(`Duplicate slug generated: ${slug} for ${relPath}`)
     }
@@ -440,28 +537,32 @@ function main() {
     } else if (norm.endsWith('/README.md')) {
       pathToSlug.set(path.posix.dirname(norm), slug)
     }
-
     return { relPath: norm, slug, diskPath }
   })
 
-  const copiedAssets = new Set()
-  const missingAssets = []
   const trackOrderMap = new Map(TRACK_DEFINITIONS.map((t) => [t.id, t.order]))
+  const repoBaseUrl = 'https://github.com/stas00/ml-engineering'
 
   const rawLessons = initialItems.map((item, sourceIndex) => {
     const rawMarkdown = fs.readFileSync(item.diskPath, 'utf8')
     const title = extractTitle(rawMarkdown, item.relPath)
-    const trackId = assignTrack(item.relPath)
-    const difficulty = assignDifficulty(item.relPath, trackId)
-    const excerpt = extractExcerpt(rawMarkdown)
-    const bodyWithoutTopH1 = stripLeadingH1(rawMarkdown)
-    const transformedMarkdown = transformMarkdown(
-      bodyWithoutTopH1,
-      item.relPath,
-      pathToSlug,
-      copiedAssets,
-      missingAssets
+    const trackId = assignMlEngTrack(item.relPath)
+    const difficulty = assignMlEngDifficulty(item.relPath, trackId)
+    const excerpt = extractExcerpt(
+      rawMarkdown,
+      'Technical reference chapter from the Machine Learning Engineering Open Book.'
     )
+    const bodyWithoutTopH1 = stripLeadingH1(rawMarkdown)
+    const transformedMarkdown = transformMarkdown({
+      markdown: bodyWithoutTopH1,
+      contentRoot: ML_ENG_ROOT,
+      repoBaseUrl,
+      relFilePath: item.relPath,
+      pathToSlug,
+      githubBlobPrefix: null,
+      copiedAssets,
+      missingAssets,
+    })
     const headings = extractHeadings(transformedMarkdown)
     const wordCount = countWords(rawMarkdown)
     const readingMinutes = Math.max(2, Math.round(wordCount / 220))
@@ -469,8 +570,10 @@ function main() {
     return {
       slug: item.slug,
       title,
+      courseId: 'ml-engineering',
       trackId,
-      sourcePath: item.relPath,
+      sourcePath: `ml-engineering/${item.relPath}`,
+      sourceUrl: `${repoBaseUrl}/blob/master/${item.relPath}`,
       sourceIndex,
       excerpt,
       difficulty,
@@ -481,51 +584,136 @@ function main() {
     }
   })
 
-  // Group and order lessons by track order, preserving chapters-md.txt order within each track
   rawLessons.sort((a, b) => {
     const trackDiff = (trackOrderMap.get(a.trackId) ?? 99) - (trackOrderMap.get(b.trackId) ?? 99)
     if (trackDiff !== 0) return trackDiff
     return a.sourceIndex - b.sourceIndex
   })
 
-  const lessons = rawLessons.map((lesson, idx) => {
-    const prevSlug = idx > 0 ? rawLessons[idx - 1].slug : null
-    const nextSlug = idx < rawLessons.length - 1 ? rawLessons[idx + 1].slug : null
+  return rawLessons
+}
 
-    const lessonPayload = {
-      slug: lesson.slug,
-      title: lesson.title,
-      trackId: lesson.trackId,
-      sourcePath: lesson.sourcePath,
-      difficulty: lesson.difficulty,
-      wordCount: lesson.wordCount,
-      readingMinutes: lesson.readingMinutes,
-      headings: lesson.headings,
-      markdown: lesson.markdown,
+function ingestAndrewNgNotes(copiedAssets, missingAssets) {
+  if (!fs.existsSync(ANDREW_NG_ROOT)) {
+    console.warn('[content] Andrew-NG-Notes directory not found, skipping.')
+    return []
+  }
+
+  const pathToSlug = new Map()
+  for (const ch of ANDREW_NG_CHAPTERS) {
+    pathToSlug.set(ch.relPath, ch.slug)
+  }
+
+  const repoBaseUrl = 'https://github.com/ashishpatel26/Andrew-NG-Notes'
+  const githubBlobPrefix = `${repoBaseUrl}/blob/master/`
+
+  return ANDREW_NG_CHAPTERS.map((ch, idx) => {
+    const diskPath = path.join(ANDREW_NG_ROOT, ch.relPath)
+    if (!fs.existsSync(diskPath)) {
+      throw new Error(`Missing Andrew-NG-Notes file: ${ch.relPath}`)
     }
-    fs.writeFileSync(
-      path.join(LESSONS_OUT_DIR, `${lesson.slug}.json`),
-      JSON.stringify(lessonPayload)
+    const rawMarkdown = fs.readFileSync(diskPath, 'utf8')
+    const title = ch.titleOverride || extractTitle(rawMarkdown, ch.relPath)
+    const excerpt = extractExcerpt(
+      rawMarkdown,
+      'Comprehensive lecture notes from Andrew Ng’s Deep Learning Specialization.'
     )
+    const bodyWithoutTopH1 = stripLeadingH1(rawMarkdown)
+    const transformedMarkdown = transformMarkdown({
+      markdown: bodyWithoutTopH1,
+      contentRoot: ANDREW_NG_ROOT,
+      repoBaseUrl,
+      relFilePath: ch.relPath,
+      pathToSlug,
+      githubBlobPrefix,
+      copiedAssets,
+      missingAssets,
+    })
+    const headings = extractHeadings(transformedMarkdown)
+    const wordCount = countWords(rawMarkdown)
+    const readingMinutes = Math.max(3, Math.round(wordCount / 220))
 
     return {
-      slug: lesson.slug,
-      title: lesson.title,
-      trackId: lesson.trackId,
-      order: idx + 1,
-      sourcePath: lesson.sourcePath,
-      excerpt: lesson.excerpt,
-      difficulty: lesson.difficulty,
-      wordCount: lesson.wordCount,
-      readingMinutes: lesson.readingMinutes,
-      headings: lesson.headings,
-      prevSlug,
-      nextSlug,
+      slug: ch.slug,
+      title,
+      courseId: 'deep-learning-andrew-ng',
+      trackId: 'deep-learning',
+      sourcePath: `Andrew-NG-Notes/${ch.relPath}`,
+      sourceUrl: `${repoBaseUrl}/blob/master/${ch.relPath}`,
+      sourceIndex: idx,
+      excerpt,
+      difficulty: ch.difficulty,
+      wordCount,
+      readingMinutes,
+      headings,
+      markdown: transformedMarkdown,
     }
   })
+}
+
+function main() {
+  fs.rmSync(GENERATED_DIR, { recursive: true, force: true })
+  fs.rmSync(LESSONS_OUT_DIR, { recursive: true, force: true })
+  fs.rmSync(ASSETS_OUT_DIR, { recursive: true, force: true })
+  ensureDir(GENERATED_DIR)
+  ensureDir(LESSONS_OUT_DIR)
+  ensureDir(ASSETS_OUT_DIR)
+
+  const copiedAssets = new Set()
+  const missingAssets = []
+
+  const mlEngLessons = ingestMlEngineering(copiedAssets, missingAssets)
+  const andrewNgLessons = ingestAndrewNgNotes(copiedAssets, missingAssets)
+
+  const courseGroups = [andrewNgLessons, mlEngLessons]
+  const allLessons = []
+  let globalOrder = 0
+
+  for (const group of courseGroups) {
+    group.forEach((lesson, idx) => {
+      globalOrder += 1
+      const prevSlug = idx > 0 ? group[idx - 1].slug : null
+      const nextSlug = idx < group.length - 1 ? group[idx + 1].slug : null
+
+      const lessonPayload = {
+        slug: lesson.slug,
+        title: lesson.title,
+        courseId: lesson.courseId,
+        trackId: lesson.trackId,
+        sourcePath: lesson.sourcePath,
+        sourceUrl: lesson.sourceUrl,
+        difficulty: lesson.difficulty,
+        wordCount: lesson.wordCount,
+        readingMinutes: lesson.readingMinutes,
+        headings: lesson.headings,
+        markdown: lesson.markdown,
+      }
+      fs.writeFileSync(
+        path.join(LESSONS_OUT_DIR, `${lesson.slug}.json`),
+        JSON.stringify(lessonPayload)
+      )
+
+      allLessons.push({
+        slug: lesson.slug,
+        title: lesson.title,
+        courseId: lesson.courseId,
+        trackId: lesson.trackId,
+        order: globalOrder,
+        sourcePath: lesson.sourcePath,
+        sourceUrl: lesson.sourceUrl,
+        excerpt: lesson.excerpt,
+        difficulty: lesson.difficulty,
+        wordCount: lesson.wordCount,
+        readingMinutes: lesson.readingMinutes,
+        headings: lesson.headings,
+        prevSlug,
+        nextSlug,
+      })
+    })
+  }
 
   const tracks = TRACK_DEFINITIONS.map((track) => {
-    const trackLessons = lessons.filter((l) => l.trackId === track.id)
+    const trackLessons = allLessons.filter((l) => l.trackId === track.id)
     const totalMinutes = trackLessons.reduce((sum, l) => sum + l.readingMinutes, 0)
     return {
       ...track,
@@ -533,18 +721,33 @@ function main() {
       totalMinutes,
       lessonSlugs: trackLessons.map((l) => l.slug),
     }
-  })
+  }).filter((t) => t.lessonCount > 0)
+
+  const courses = COURSE_DEFINITIONS.map((course) => {
+    const courseTracks = tracks.filter((t) => t.courseId === course.id)
+    const courseLessons = allLessons.filter((l) => l.courseId === course.id)
+    const totalMinutes = courseLessons.reduce((sum, l) => sum + l.readingMinutes, 0)
+    return {
+      ...course,
+      trackIds: courseTracks.map((t) => t.id),
+      trackCount: courseTracks.length,
+      lessonCount: courseLessons.length,
+      totalMinutes,
+    }
+  }).filter((c) => c.lessonCount > 0)
 
   const curriculum = {
     generatedAt: new Date().toISOString(),
     stats: {
+      totalCourses: courses.length,
       totalTracks: tracks.length,
-      totalLessons: lessons.length,
-      totalMinutes: lessons.reduce((sum, l) => sum + l.readingMinutes, 0),
+      totalLessons: allLessons.length,
+      totalMinutes: allLessons.reduce((sum, l) => sum + l.readingMinutes, 0),
       totalAssets: copiedAssets.size,
     },
+    courses,
     tracks,
-    lessons,
+    lessons: allLessons,
   }
 
   fs.writeFileSync(
@@ -553,7 +756,7 @@ function main() {
   )
 
   console.log(
-    `[content] Built ${tracks.length} tracks, ${lessons.length} lessons, ${copiedAssets.size} local assets.`
+    `[content] Built ${courses.length} courses, ${tracks.length} tracks, ${allLessons.length} lessons, ${copiedAssets.size} local assets.`
   )
   if (missingAssets.length > 0) {
     console.warn(`[content] Missing local assets (${missingAssets.length}):`, missingAssets)

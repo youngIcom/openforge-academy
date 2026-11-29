@@ -1,7 +1,11 @@
 import curriculumData from '../generated/curriculum.json'
-import type { Curriculum, LessonContent, LessonSummary, Track } from '../types/curriculum'
+import type { Course, Curriculum, LessonContent, LessonSummary, Track } from '../types/curriculum'
 
 export const curriculum = curriculumData as Curriculum
+
+const courseById = new Map<string, Course>(
+  curriculum.courses.map((course) => [course.id, course])
+)
 
 const trackById = new Map<string, Track>(
   curriculum.tracks.map((track) => [track.id, track])
@@ -10,6 +14,14 @@ const trackById = new Map<string, Track>(
 const lessonBySlug = new Map<string, LessonSummary>(
   curriculum.lessons.map((lesson) => [lesson.slug, lesson])
 )
+
+export function getCourse(courseId: string): Course | undefined {
+  return courseById.get(courseId)
+}
+
+export function getCourseTracks(courseId: string): Track[] {
+  return curriculum.tracks.filter((track) => track.courseId === courseId)
+}
 
 export function getTrack(trackId: string): Track | undefined {
   return trackById.get(trackId)

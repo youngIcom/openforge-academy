@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Brain,
   Bug,
   Compass,
   Cpu,
@@ -11,6 +12,7 @@ import {
 import type { Difficulty } from '../types/curriculum'
 
 export const TRACK_ICONS: Record<string, LucideIcon> = {
+  Brain,
   Compass,
   Cpu,
   Server,
@@ -24,6 +26,12 @@ export const TRACK_ACCENTS: Record<
   string,
   { badge: string; bar: string; border: string; text: string }
 > = {
+  cyan: {
+    badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+    bar: 'bg-cyan-400',
+    border: 'hover:border-cyan-400/50',
+    text: 'text-cyan-300',
+  },
   amber: {
     badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
     bar: 'bg-amber-400',

@@ -5,8 +5,23 @@ export interface LessonHeading {
   title: string
 }
 
+export interface Course {
+  id: string
+  order: number
+  title: string
+  subtitle: string
+  level: string
+  attribution: string
+  repoUrl: string
+  trackIds: string[]
+  trackCount: number
+  lessonCount: number
+  totalMinutes: number
+}
+
 export interface Track {
   id: string
+  courseId: string
   order: number
   title: string
   subtitle: string
@@ -20,9 +35,11 @@ export interface Track {
 export interface LessonSummary {
   slug: string
   title: string
+  courseId: string
   trackId: string
   order: number
   sourcePath: string
+  sourceUrl: string
   excerpt: string
   difficulty: Difficulty
   wordCount: number
@@ -35,8 +52,10 @@ export interface LessonSummary {
 export interface LessonContent {
   slug: string
   title: string
+  courseId: string
   trackId: string
   sourcePath: string
+  sourceUrl: string
   difficulty: Difficulty
   wordCount: number
   readingMinutes: number
@@ -47,11 +66,13 @@ export interface LessonContent {
 export interface Curriculum {
   generatedAt: string
   stats: {
+    totalCourses: number
     totalTracks: number
     totalLessons: number
     totalMinutes: number
     totalAssets: number
   }
+  courses: Course[]
   tracks: Track[]
   lessons: LessonSummary[]
 }

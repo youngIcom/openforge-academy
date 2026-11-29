@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import {
   ArrowRight,
   Award,
   Bookmark,
+  BookOpen,
   CheckCircle2,
   Clock,
   Cloud,
@@ -16,7 +18,13 @@ import { useAuth } from '../context/AuthContext'
 import { useLocale } from '../context/LocaleContext'
 import { useProgress } from '../context/ProgressContext'
 import { CURATED_LABS } from '../data/interactiveLabs'
-import { curriculum, getLessonSummary, getTrackLessons } from '../lib/curriculum'
+import {
+  curriculum,
+  getCourse,
+  getCourseTracks,
+  getLessonSummary,
+  getTrackLessons,
+} from '../lib/curriculum'
 import { TRACK_ACCENTS, TRACK_ICONS } from '../lib/trackTheme'
 
 interface HomePageProps {
@@ -26,6 +34,7 @@ interface HomePageProps {
 export function HomePage({ onOpenAuth }: HomePageProps) {
   const { user } = useAuth()
   const {
+    lessons,
     lastVisitedSlug,
     completedCount,
     bookmarkCount,
@@ -37,7 +46,11 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
     syncState,
   } = useProgress()
   const { t } = useLocale()
+  const [selectedCourseId, setSelectedCourseId] = useState<string>('all')
   const totalGradedLabs = Object.keys(CURATED_LABS).length
+
+  const visibleTracks =
+    selectedCourseId === 'all' ? curriculum.tracks : getCourseTracks(selectedCourseId)
 
   const resumeLesson =
     (lastVisitedSlug ? getLessonSummary(lastVisitedSlug) : undefined) ??
@@ -204,12 +217,118 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
         </button>
       </section>
 
-      {/* 7 Tracks Grid */}
+      {/* Courses Grid */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="text-xl font-bold text-white">{t('courses.section_title')}</h2>
+            <p className="text-sm text-slate-400">{t('courses.section_desc')}</p>
+          </div>
+          {selectedCourseId !== 'all' && (
+            <button
+              type="button"
+              onClick={() => setSelectedCourseId('all')}
+              className="rounded-lg border border-academy-border bg-academy-surface px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-500"
+            >
+              {t('courses.all_courses')}
+            </button>
+          )}
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          {curriculum.courses.map((course) => {
+            const courseLessons = curriculum.lessons.filter((l) => l.courseId === course.id)
+            const completedInCourse = courseLessons.filter(
+              (l) => lessons[l.slug]?.status === 'completed'
+            ).length
+            const coursePercent =
+              course.lessonCount > 0
+                ? Math.round((completedInCourse / course.lessonCount) * 100)
+                : 0
+            const isSelected = selectedCourseId === course.id
+
+            return (
+              <div
+                key={course.id}
+                className={`flex flex-col justify-between rounded-2xl border p-5 transition-colors ${
+                  isSelected
+                    ? 'border-academy-accent bg-academy-card'
+                    : 'border-academy-border bg-academy-surface hover:border-slate-500'
+                }`}
+              >
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-academy-accent/30 bg-academy-accent/10 px-2.5 py-1 text-xs font-semibold text-academy-accent">
+                      <BookOpen className="h-3.5 w-3.5" />
+                      {course.level}
+                    </span>
+                    <span className="text-xs text-slate-400">
+                      {t('courses.meta', {
+                        tracks: course.trackCount,
+                        plural: course.trackCount === 1 ? '' : 's',
+                        lessons: course.lessonCount,
+                        minutes: course.totalMinutes,
+                      })}
+                    </span>
+                  </div>
+
+                  <h3 className="text-lg font-bold text-white">{course.title}</h3>
+                  <p className="text-xs text-slate-300 leading-relaxed">{course.subtitle}</p>
+                  <p className="text-[11px] text-slate-500">{course.attribution}</p>
+                </div>
+
+                <div className="mt-4 space-y-3">
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-xs text-slate-400">
+                      <span>
+                        {t('track.completed_meta', {
+                          completed: completedInCourse,
+                          total: course.lessonCount,
+                        })}
+                      </span>
+                      <span className="font-semibold text-slate-200">{coursePercent}%</span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-academy-bg">
+                      <div
+                        className="h-full rounded-full bg-academy-accent transition-all duration-500"
+                        style={{ width: `${coursePercent}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedCourseId((prev) => (prev === course.id ? 'all' : course.id))
+                      }
+                      className="text-xs font-semibold text-slate-300 hover:text-white"
+                    >
+                      {isSelected ? t('courses.all_courses') : t('courses.explore_course')}
+                    </button>
+                    <Link
+                      to={`/catalog?course=${course.id}`}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-academy-accent hover:underline"
+                    >
+                      {t('courses.open_catalog')}
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* Tracks Grid */}
       <section className="space-y-4">
         <div className="flex items-end justify-between">
           <div>
             <h2 className="text-xl font-bold text-white">
-              {t('track_section.title')}
+              {selectedCourseId === 'all'
+                ? t('track_section.title')
+                : getCourse(selectedCourseId)?.title ?? t('track_section.title')}
             </h2>
             <p className="text-sm text-slate-400">
               {t('track_section.desc')}
@@ -224,11 +343,12 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {curriculum.tracks.map((track) => {
+          {visibleTracks.map((track) => {
             const Icon = TRACK_ICONS[track.icon] ?? TRACK_ICONS.BookOpen
             const accent = TRACK_ACCENTS[track.accentColor] ?? TRACK_ACCENTS.sky
             const stats = getTrackStats(track.id)
             const firstLesson = getTrackLessons(track.id)[0]
+            const course = getCourse(track.courseId)
 
             return (
               <div
@@ -236,7 +356,7 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
                 className={`flex flex-col justify-between rounded-2xl border border-academy-border bg-academy-surface p-5 transition-colors ${accent.border}`}
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold ${accent.badge}`}
                     >
@@ -253,6 +373,11 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
                   </div>
 
                   <div>
+                    {selectedCourseId === 'all' && course && (
+                      <p className="text-[11px] font-medium text-slate-500 mb-0.5">
+                        {course.title}
+                      </p>
+                    )}
                     <h3 className="text-lg font-bold text-white">{track.title}</h3>
                     <p className="mt-1 text-xs text-slate-400 leading-relaxed">
                       {track.subtitle}

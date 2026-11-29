@@ -14,7 +14,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useLocale } from '../context/LocaleContext'
 import { useProgress } from '../context/ProgressContext'
 import { hasGradedLab } from '../data/interactiveLabs'
-import { curriculum } from '../lib/curriculum'
+import { curriculum, getCourseTracks } from '../lib/curriculum'
 import { DIFFICULTY_STYLES, TRACK_ACCENTS, TRACK_ICONS } from '../lib/trackTheme'
 import type { Difficulty } from '../types/curriculum'
 
@@ -26,6 +26,7 @@ type StatusFilter = 'all' | 'in_progress' | 'completed' | 'bookmarked'
 
 export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
   const [searchParams, setSearchParams] = useSearchParams()
+  const selectedCourse = searchParams.get('course') || 'all'
   const selectedTrack = searchParams.get('track') || 'all'
   const [difficultyFilter, setDifficultyFilter] = useState<Difficulty | 'all'>('all')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(
@@ -37,11 +38,14 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
   const { t } = useLocale()
 
   const activeStatusFilter = bookmarksOnly ? 'bookmarked' : statusFilter
+  const availableTracks =
+    selectedCourse === 'all' ? curriculum.tracks : getCourseTracks(selectedCourse)
 
   const filteredByTrack = useMemo(() => {
     const q = query.trim().toLowerCase()
 
     return curriculum.tracks
+      .filter((track) => selectedCourse === 'all' || track.courseId === selectedCourse)
       .filter((track) => selectedTrack === 'all' || track.id === selectedTrack)
       .map((track) => {
         const lessons = curriculum.lessons.filter((lesson) => {
@@ -108,7 +112,7 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
 
       {/* Filters */}
       <div className="rounded-2xl border border-academy-border bg-academy-surface p-4 space-y-3">
-        <div className="grid gap-3 md:grid-cols-[1fr_auto_auto]">
+        <div className="grid gap-3 md:grid-cols-[1fr_auto_auto_auto]">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
@@ -120,6 +124,25 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
             />
           </div>
 
+          <select
+            value={selectedCourse}
+            onChange={(e) => {
+              const val = e.target.value
+              if (val === 'all') searchParams.delete('course')
+              else searchParams.set('course', val)
+              searchParams.delete('track')
+              setSearchParams(searchParams)
+            }}
+            className="rounded-xl border border-academy-border bg-academy-bg px-3 py-2 text-sm text-slate-200 focus:border-academy-accent focus:outline-none"
+          >
+            <option value="all">{t('catalog.all_courses')}</option>
+            {curriculum.courses.map((co) => (
+              <option key={co.id} value={co.id}>
+                {co.title}
+              </option>
+            ))}
+          </select>
+
           <div className="flex items-center gap-2">
             <Filter className="h-4 w-4 text-slate-400 shrink-0" />
             <select
@@ -130,10 +153,10 @@ export function CatalogPage({ bookmarksOnly = false }: CatalogPageProps) {
                 else searchParams.set('track', val)
                 setSearchParams(searchParams)
               }}
-              className="rounded-xl border border-academy-border bg-academy-bg px-3 py-2 text-sm text-slate-200 focus:border-academy-accent focus:outline-none"
+              className="w-full rounded-xl border border-academy-border bg-academy-bg px-3 py-2 text-sm text-slate-200 focus:border-academy-accent focus:outline-none"
             >
               <option value="all">{t('catalog.all_tracks')}</option>
-              {curriculum.tracks.map((tr) => (
+              {availableTracks.map((tr) => (
                 <option key={tr.id} value={tr.id}>
                   Track {tr.order}: {tr.title}
                 </option>

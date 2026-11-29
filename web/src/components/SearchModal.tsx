@@ -73,7 +73,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
                 openLesson(results[0].slug)
               }
             }}
-            placeholder={t('search.placeholder')}
+            placeholder={t('search.placeholder', { total: curriculum.stats.totalLessons })}
             className="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none"
           />
           <button

@@ -17,3 +17,10 @@ GitHub Student Developer Pack Benefits*.csv
 .DS_Store
 *.log
 *.tsbuildinfo
+
+# Heavy binary notebooks/datasets/PDF in Andrew-NG-Notes (keep only *.md notes in Git)
+Andrew-NG-Notes/.github/
+Andrew-NG-Notes/Deep Learning Notebooks by Andrew NG/
+Andrew-NG-Notes/Machine Learning notebooks By Andrew NG/
+Andrew-NG-Notes/Notebooks/
+Andrew-NG-Notes/*.pdf

@@ -42,9 +42,15 @@ export const id: Record<TranslationKey, string> = {
   "stats.synced_desc": "Tersinkron di semua perangkat Anda",
   "stats.local_desc": "Klik untuk aktifkan sinkronisasi awan GitHub",
 
-  // Home Track Section
-  "track_section.title": "Jalur Unggulan: Machine Learning & AI Engineering",
-  "track_section.desc": "Kuasai ekosistem sistem ML & AI secara menyeluruh — jalur Pemrograman & Sistem lainnya segera hadir.",
+  // Home Track & Course Sections
+  "courses.section_title": "Kursus Tersedia",
+  "courses.section_desc": "Pilih jalur kurikulum terstruktur atau jelajahi semua jalur di bawah.",
+  "courses.all_courses": "Semua Kursus",
+  "courses.explore_course": "Filter Jalur",
+  "courses.open_catalog": "Buka Kursus",
+  "courses.meta": "{tracks} jalur • {lessons} materi • {minutes}m",
+  "track_section.title": "Jalur Pembelajaran",
+  "track_section.desc": "Ikuti kurikulum secara berurutan atau langsung menuju topik yang Anda butuhkan.",
   "track_section.view_all": "Lihat semua {total} materi →",
   "track.track_num": "Jalur {num}",
   "track.lessons_meta": "{count} materi • {minutes}m",
@@ -60,6 +66,7 @@ export const id: Record<TranslationKey, string> = {
   "catalog.bookmarks_desc": "Bab pilihan yang Anda simpan untuk referensi cepat.",
   "catalog.showing": "Menampilkan {count} materi",
   "catalog.search_placeholder": "Filter berdasarkan topik, subjudul, atau berkas...",
+  "catalog.all_courses": "Semua Kursus",
   "catalog.all_tracks": "Semua Jalur",
   "catalog.all_levels": "Semua Tingkat",
   "catalog.level_beginner": "Pemula",
@@ -97,7 +104,7 @@ export const id: Record<TranslationKey, string> = {
   "lesson.checkpoints_empty": "Baca bab ini dan klik \"Tandai Selesai\" di bawah saat Anda siap.",
   "lesson.prev": "Sebelumnya",
   "lesson.next": "Materi Berikutnya",
-  "lesson.meta": "Materi {order} dari 48",
+  "lesson.meta": "Materi {order} dari {total}",
   "lesson.completed": "Selesai",
   "lesson.complete_and_next": "Selesai & Lanjut",
   "lesson.mark_complete": "Tandai Selesai",
@@ -105,7 +112,7 @@ export const id: Record<TranslationKey, string> = {
   "lesson.track_syllabus": "Silabus Jalur {num}",
 
   // Search Modal
-  "search.placeholder": "Cari 48 materi, topik, SLURM, NCCL, dtype, KV cache...",
+  "search.placeholder": "Cari {total} materi, CNN, RNN, SLURM, NCCL, dtype...",
   "search.no_match": "Tidak ada materi yang sesuai dengan \"{query}\".",
 
   // Auth Modal

@@ -31,6 +31,7 @@ import {
   getLessonSummary,
   getTrack,
   getTrackLessons,
+  curriculum,
 } from '../lib/curriculum'
 import { DIFFICULTY_STYLES, TRACK_ACCENTS, TRACK_ICONS } from '../lib/trackTheme'
 import type { LessonContent } from '../types/curriculum'
@@ -352,7 +353,7 @@ export function LessonPage() {
 
             <div className="flex items-center gap-2">
               <a
-                href={`https://github.com/stas00/ml-engineering/blob/master/${summary.sourcePath}`}
+                href={summary.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 rounded-lg border border-academy-border bg-academy-surface px-2.5 py-1.5 text-xs text-slate-300 hover:border-slate-500 hover:text-white"
@@ -504,7 +505,7 @@ export function LessonPage() {
 
           <div className="hidden md:flex items-center gap-3 text-xs text-slate-400">
             <span>
-              {t('lesson.meta', { order: summary.order })}
+              {t('lesson.meta', { order: summary.order, total: curriculum.stats.totalLessons })}
               {headings.length > 0 && ` • ${completedSectionsCount}/${headings.length} checkpoints`}
             </span>
           </div>
