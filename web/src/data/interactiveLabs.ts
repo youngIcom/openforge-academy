@@ -695,6 +695,194 @@ def _t2():
 _run_case("large logits do not overflow", _t2)
 `),
   },
+
+  'dlh-foundations': {
+    id: 'dlh-activations-gd',
+    title: 'Activations, MSE Loss & Gradient Descent Lab',
+    prompt:
+      'Implement `relu(x)`, `leaky_relu(x, alpha=0.01)`, `mse_loss(y_true, y_pred)`, and `sgd_step(w, grad, lr)` returning `w - lr * grad`.',
+    hint: '`relu(x) = max(0.0, x)`, `leaky_relu(x, alpha) = x if x > 0 else alpha * x`, `mse_loss = sum((a - b)**2 for a, b in zip(y_true, y_pred)) / len(y_true)`.',
+    starterCode: `def relu(x: float) -> float:
+    # TODO: Return max(0.0, x)
+    pass
+
+def leaky_relu(x: float, alpha: float = 0.01) -> float:
+    # TODO: Return x when x > 0 else alpha * x
+    pass
+
+def mse_loss(y_true: list, y_pred: list) -> float:
+    # TODO: Mean squared error over y_true and y_pred
+    pass
+
+def sgd_step(w: float, grad: float, lr: float) -> float:
+    # TODO: One gradient descent update w - lr * grad
+    pass
+
+print("ReLU(-2):", relu(-2.0), "LeakyReLU(-2):", leaky_relu(-2.0))
+print("MSE:", mse_loss([1.0, 2.0, 3.0], [1.5, 2.0, 2.5]))
+`,
+    solutionCode: `def relu(x: float) -> float:
+    return float(x) if x > 0 else 0.0
+
+def leaky_relu(x: float, alpha: float = 0.01) -> float:
+    return float(x) if x > 0 else float(alpha * x)
+
+def mse_loss(y_true: list, y_pred: list) -> float:
+    return sum((yt - yp) ** 2 for yt, yp in zip(y_true, y_pred)) / len(y_true)
+
+def sgd_step(w: float, grad: float, lr: float) -> float:
+    return w - lr * grad
+`,
+    testCode: makeTestHarness(`
+def _t1():
+    assert relu(-3.5) == 0.0 and relu(4.2) == 4.2
+    assert abs(leaky_relu(-10.0, 0.01) - (-0.1)) < 1e-6
+    assert leaky_relu(5.0, 0.01) == 5.0
+_run_case("relu and leaky_relu handle positive & negative inputs", _t1)
+
+def _t2():
+    assert abs(mse_loss([2.0, 4.0], [1.0, 6.0]) - 2.5) < 1e-6
+_run_case("mse_loss computes exact average squared error", _t2)
+
+def _t3():
+    assert abs(sgd_step(1.0, 2.0, 0.1) - 0.8) < 1e-6
+_run_case("sgd_step updates weight opposite to gradient", _t3)
+`),
+  },
+
+  'dlh-best-practices': {
+    id: 'dlh-early-stopping',
+    title: 'Early Stopping Monitor Lab',
+    prompt:
+      'Implement `simulate_early_stopping(val_losses, patience)` returning `(stopped_epoch, best_epoch, best_loss)` using 1-based epochs. Stop as soon as `patience` consecutive epochs fail to strictly beat `best_loss` (or return `len(val_losses)` if never triggered).',
+    hint: 'Track `best_loss = float("inf")`, `best_epoch = 0`, and `no_improve = 0`. Loop `for epoch, loss in enumerate(val_losses, start=1): ...`.',
+    starterCode: `def simulate_early_stopping(val_losses: list, patience: int) -> tuple:
+    # TODO: Return (stopped_epoch, best_epoch, best_loss) with 1-based epoch indices
+    pass
+
+print(simulate_early_stopping([0.9, 0.7, 0.6, 0.62, 0.61, 0.65, 0.7], patience=3))
+`,
+    solutionCode: `def simulate_early_stopping(val_losses: list, patience: int) -> tuple:
+    best_loss = float("inf")
+    best_epoch = 0
+    no_improve = 0
+    for epoch, loss in enumerate(val_losses, start=1):
+        if loss < best_loss:
+            best_loss = loss
+            best_epoch = epoch
+            no_improve = 0
+        else:
+            no_improve += 1
+            if no_improve >= patience:
+                return (epoch, best_epoch, best_loss)
+    return (len(val_losses), best_epoch, best_loss)
+`,
+    testCode: makeTestHarness(`
+def _t1():
+    stopped, best_ep, best_l = simulate_early_stopping([0.9, 0.7, 0.6, 0.62, 0.61, 0.65, 0.7], patience=3)
+    assert stopped == 6 and best_ep == 3 and abs(best_l - 0.6) < 1e-6
+_run_case("triggers early stopping after patience non-improving epochs", _t1)
+
+def _t2():
+    stopped, best_ep, best_l = simulate_early_stopping([0.8, 0.7, 0.65, 0.64], patience=3)
+    assert stopped == 4 and best_ep == 4 and abs(best_l - 0.64) < 1e-6
+_run_case("runs to end when loss keeps improving", _t2)
+`),
+  },
+
+  'cv-detection-metrics': {
+    id: 'cv-bbox-iou',
+    title: 'Bounding Box IoU & Detection Classification Lab',
+    prompt:
+      'Implement `compute_iou(box_a, box_b)` for `[x1, y1, x2, y2]` boxes and `classify_detection(iou, pred_cls, gt_cls, iou_thresh=0.5)` returning `"TP"` if `iou >= iou_thresh` and `pred_cls == gt_cls` else `"FP"`.',
+    hint: 'Intersection: `ix1 = max(ax1, bx1)`, `iy1 = max(ay1, by1)`, `ix2 = min(ax2, bx2)`, `iy2 = min(ay2, by2)`. Clamp `max(0, ix2 - ix1)` and `max(0, iy2 - iy1)`.',
+    starterCode: `def compute_iou(box_a: list, box_b: list) -> float:
+    # TODO: Compute Intersection over Union for [x1, y1, x2, y2] boxes
+    pass
+
+def classify_detection(iou: float, pred_cls: str, gt_cls: str, iou_thresh: float = 0.5) -> str:
+    # TODO: Return "TP" if IoU >= iou_thresh and classes match, else "FP"
+    pass
+
+iou_val = compute_iou([0, 0, 10, 10], [5, 0, 15, 10])
+print("IoU:", round(iou_val, 4), "Outcome:", classify_detection(iou_val, "bottle", "bottle", 0.5))
+`,
+    solutionCode: `def compute_iou(box_a: list, box_b: list) -> float:
+    ax1, ay1, ax2, ay2 = box_a
+    bx1, by1, bx2, by2 = box_b
+    inter_w = max(0.0, min(ax2, bx2) - max(ax1, bx1))
+    inter_h = max(0.0, min(ay2, by2) - max(ay1, by1))
+    inter_area = inter_w * inter_h
+    area_a = max(0.0, ax2 - ax1) * max(0.0, ay2 - ay1)
+    area_b = max(0.0, bx2 - bx1) * max(0.0, by2 - by1)
+    union = area_a + area_b - inter_area
+    return inter_area / union if union > 0 else 0.0
+
+def classify_detection(iou: float, pred_cls: str, gt_cls: str, iou_thresh: float = 0.5) -> str:
+    return "TP" if (iou >= iou_thresh and pred_cls == gt_cls) else "FP"
+`,
+    testCode: makeTestHarness(`
+def _t1():
+    assert abs(compute_iou([0, 0, 10, 10], [0, 0, 10, 10]) - 1.0) < 1e-6
+    assert abs(compute_iou([0, 0, 10, 10], [20, 20, 30, 30]) - 0.0) < 1e-6
+_run_case("exact match gives 1.0 and disjoint boxes give 0.0", _t1)
+
+def _t2():
+    # Intersection = 5*10 = 50, Union = 100 + 100 - 50 = 150 -> 1/3
+    assert abs(compute_iou([0, 0, 10, 10], [5, 0, 15, 10]) - (1.0 / 3.0)) < 1e-6
+_run_case("partial overlap IoU exact math", _t2)
+
+def _t3():
+    assert classify_detection(0.72, "can", "can", 0.5) == "TP"
+    assert classify_detection(0.72, "plastic", "can", 0.5) == "FP"
+    assert classify_detection(0.42, "can", "can", 0.5) == "FP"
+_run_case("classifies TP vs FP by IoU threshold and class match", _t3)
+`),
+  },
+
+  'cv-inference-benchmarking': {
+    id: 'cv-latency-fps',
+    title: 'End-to-End Latency, FPS & p95 Benchmark Lab',
+    prompt:
+      'Implement `end_to_end_fps(pre_ms, inf_ms, nms_ms)` returning `1000.0 / (pre_ms + inf_ms + nms_ms)` and `latency_p95(latencies_ms)` returning the 95th-percentile latency using nearest-rank indexing on the sorted list (`sorted_vals[math.ceil(0.95 * n) - 1]`).',
+    hint: 'Sum all three pipeline stages for end-to-end latency. For p95: sort ascending, compute `idx = max(0, math.ceil(0.95 * len(vals)) - 1)`.',
+    starterCode: `import math
+
+def end_to_end_fps(pre_ms: float, inf_ms: float, nms_ms: float) -> float:
+    # TODO: Return end-to-end FPS from preprocess + inference + NMS latency (ms)
+    pass
+
+def latency_p95(latencies_ms: list) -> float:
+    # TODO: Return nearest-rank 95th percentile latency in ms
+    pass
+
+print("FPS:", round(end_to_end_fps(2.0, 19.0, 4.0), 2))
+print("p95:", latency_p95([20, 21, 22, 23, 24, 25, 25, 26, 28, 45]))
+`,
+    solutionCode: `import math
+
+def end_to_end_fps(pre_ms: float, inf_ms: float, nms_ms: float) -> float:
+    total_ms = pre_ms + inf_ms + nms_ms
+    return 1000.0 / total_ms
+
+def latency_p95(latencies_ms: list) -> float:
+    ordered = sorted(latencies_ms)
+    idx = max(0, math.ceil(0.95 * len(ordered)) - 1)
+    return float(ordered[idx])
+`,
+    testCode: makeTestHarness(`
+def _t1():
+    assert abs(end_to_end_fps(2.0, 19.0, 4.0) - 40.0) < 1e-6
+_run_case("end_to_end_fps sums pre + inf + NMS", _t1)
+
+def _t2():
+    vals = [10.0] * 19 + [50.0]
+    assert abs(latency_p95(vals) - 10.0) < 1e-6
+    vals2 = [10.0] * 18 + [42.0, 50.0]
+    assert abs(latency_p95(vals2) - 42.0) < 1e-6
+_run_case("latency_p95 computes nearest-rank 95th percentile", _t2)
+`),
+  },
 }
 
 export const CURATED_QUIZZES: Record<string, QuizQuestion[]> = {
@@ -1300,6 +1488,343 @@ export const CURATED_QUIZZES: Record<string, QuizQuestion[]> = {
       explanation: 'Without scaling by `1 / sqrt(d_k)`, large `d_k` pushes softmax inputs into extreme regions with near-zero gradients.',
     },
   ],
+
+  'dlh-foundations': [
+    {
+      id: 'dlh1_1',
+      question: 'Why is ReLU generally preferred over Sigmoid in deep hidden layers?',
+      options: [
+        'ReLU avoids saturation and vanishing gradients for positive inputs and is faster to compute',
+        'ReLU outputs probabilities summing to 1',
+        'Sigmoid cannot be differentiated',
+        'ReLU eliminates the need for backpropagation',
+      ],
+      correctIndex: 0,
+      explanation: 'Sigmoid derivatives shrink toward zero at extreme values, causing vanishing gradients across deep stacks, whereas ReLU keeps a constant slope of 1 for x > 0.',
+    },
+    {
+      id: 'dlh1_2',
+      question: 'What does Adam combine that plain Mini-Batch SGD lacks?',
+      options: [
+        'First-moment momentum plus per-parameter adaptive learning rates from squared gradients',
+        'Manual feature extraction',
+        'Zero memory overhead',
+        'Elimination of loss functions',
+      ],
+      correctIndex: 0,
+      explanation: 'Adam tracks both an exponentially decaying mean (momentum) and uncentered variance of gradients with bias correction.',
+    },
+  ],
+
+  'dlh-architectures': [
+    {
+      id: 'dlh2_1',
+      question: 'How does an LSTM mitigate the vanishing gradient problem of a vanilla RNN?',
+      options: [
+        'By maintaining a Cell State highway regulated by Forget, Input, and Output gates',
+        'By replacing all hidden layers with MaxPooling2D',
+        'By disabling backpropagation across time',
+        'By limiting input length to 3 words',
+      ],
+      correctIndex: 0,
+      explanation: 'The additive Cell State pathway allows gradients to flow across long sequences without repeatedly multiplying by small weights.',
+    },
+    {
+      id: 'dlh2_2',
+      question: 'What distinguishes a Transformer from an RNN/LSTM when processing a sentence?',
+      options: [
+        'Self-attention models pairwise relationships across all tokens in parallel regardless of distance',
+        'Transformers can only read words one at a time sequentially',
+        'Transformers cannot be pretrained',
+        'Transformers only work on tabular CSV files',
+      ],
+      correctIndex: 0,
+      explanation: 'Self-attention connects every token directly to every other token in O(1) sequential steps, enabling parallel GPU training and strong long-range context.',
+    },
+  ],
+
+  'dlh-frameworks': [
+    {
+      id: 'dlh3_1',
+      question: 'In a PyTorch training loop, why must you call `optimizer.zero_grad()` on each iteration?',
+      options: [
+        'Because PyTorch accumulates gradients into `.grad` buffers by default across backward passes',
+        'To reset model weights back to random values',
+        'To move tensors from GPU to CPU',
+        'To disable autograd permanently',
+      ],
+      correctIndex: 0,
+      explanation: 'Without clearing `.grad` each step, gradients from previous batches sum with the current batch.',
+    },
+    {
+      id: 'dlh3_2',
+      question: 'Why should `model.eval()` and `with torch.no_grad():` be used during evaluation in PyTorch?',
+      options: [
+        'To disable training-only Dropout/BatchNorm updates and skip storing autograd graphs for faster, lower-memory inference',
+        'To double the learning rate during validation',
+        'To train the validation split',
+        'To convert PyTorch tensors into Keras models',
+      ],
+      correctIndex: 0,
+      explanation: '`model.eval()` switches Dropout and BatchNorm to inference behavior, while `torch.no_grad()` saves memory and compute.',
+    },
+  ],
+
+  'dlh-computer-vision': [
+    {
+      id: 'dlh4_1',
+      question: 'What is the key architectural difference between Semantic Segmentation and Instance Segmentation?',
+      options: [
+        'Semantic segmentation assigns every pixel of the same class one shared label, whereas instance segmentation separates individual object instances of the same class',
+        'Instance segmentation only outputs one label per image',
+        'Semantic segmentation uses bounding boxes instead of pixels',
+        'They are identical tasks',
+      ],
+      correctIndex: 0,
+      explanation: 'Instance segmentation distinguishes `cat_1` from `cat_2` at pixel level, while semantic segmentation labels both pixels simply as `cat`.',
+    },
+    {
+      id: 'dlh4_2',
+      question: 'Why does U-Net include skip connections between its encoder and decoder?',
+      options: [
+        'To preserve fine-grained spatial edge details lost during encoder downsampling',
+        'To remove the need for convolutional layers',
+        'To reduce the number of output classes to 1',
+        'To convert RGB images to audio',
+      ],
+      correctIndex: 0,
+      explanation: 'Skip connections concatenate high-resolution encoder feature maps with upsampled decoder features for crisp segmentation boundaries.',
+    },
+  ],
+
+  'dlh-nlp': [
+    {
+      id: 'dlh5_1',
+      question: 'Why should negation words like "not" or "tidak" NOT be blindly stripped during sentiment analysis preprocessing?',
+      options: [
+        'Removing negation flips the polarity of phrases such as "not good" into "good"',
+        'Tokenizer libraries crash on negation words',
+        'Negation words increase GPU clock speed',
+        'Embeddings cannot represent short words',
+      ],
+      correctIndex: 0,
+      explanation: 'Sentiment depends heavily on polarity shifters; aggressive stopword lists often erase critical cues.',
+    },
+    {
+      id: 'dlh5_2',
+      question: 'Why does greedy decoding (`argmax`) often produce repetitive text loops during generation?',
+      options: [
+        'Always selecting the single highest-probability next token locks the model into high-probability repeating cycles',
+        'Argmax randomly picks out-of-vocabulary tokens',
+        'Greedy decoding ignores the model weights',
+        'Softmax probabilities cannot exceed 0.5',
+      ],
+      correctIndex: 0,
+      explanation: 'Temperature scaling, top-k, and top-p (nucleus) sampling introduce controlled diversity to break repetitive loops.',
+    },
+  ],
+
+  'dlh-best-practices': [
+    {
+      id: 'dlh6_1',
+      question: 'Why is Bayesian Optimization often preferred over Grid Search for expensive deep learning hyperparameter sweeps?',
+      options: [
+        'It uses a probabilistic surrogate model of past trials to focus evaluations on promising regions in far fewer runs',
+        'It tests every possible point exhaustively in zero seconds',
+        'It removes the need for a validation set',
+        'It only tunes batch size',
+      ],
+      correctIndex: 0,
+      explanation: 'Grid Search scales exponentially with parameter count, whereas Bayesian Optimization balances exploration and exploitation efficiently.',
+    },
+    {
+      id: 'dlh6_2',
+      question: 'Why must `StandardScaler().fit_transform()` be fit ONLY on the training set (not train + test combined)?',
+      options: [
+        'Fitting on test statistics leaks test distribution information into training, producing overly optimistic evaluation scores',
+        'Test sets do not contain numerical values',
+        'StandardScaler throws an error on test arrays',
+        'It reduces training accuracy on purpose',
+      ],
+      correctIndex: 0,
+      explanation: 'Preventing data leakage requires computing scaling statistics strictly from the training split and reusing `.transform()` on val/test.',
+    },
+  ],
+
+  'cv-detection-metrics': [
+    {
+      id: 'cv1_1',
+      question: 'Why is True Negative (TN) NOT used in object detection evaluation?',
+      options: [
+        'Because the number of possible empty background boxes in an image is effectively infinite and undefined',
+        'Because object detectors never miss objects',
+        'Because IoU can be negative',
+        'Because YOLO does not predict class labels',
+      ],
+      correctIndex: 0,
+      explanation: 'Unlike image-level classification, there is no finite set of background candidate boxes to count as True Negatives.',
+    },
+    {
+      id: 'cv1_2',
+      question: 'Model A scores mAP50 = 0.92 and mAP50-95 = 0.55. Model B scores mAP50 = 0.88 and mAP50-95 = 0.68. Which is better for robotic grasping, and why?',
+      options: [
+        'Model B — higher mAP50-95 proves tighter bounding-box localization across strict IoU thresholds (0.50–0.95)',
+        'Model A — mAP50 is always the only metric that matters for grippers',
+        'Both are identical because mAP ignores box coordinates',
+        'Neither — grasping only uses True Negatives',
+      ],
+      correctIndex: 0,
+      explanation: 'Robotic grippers require accurate pick coordinates; high mAP50 with low mAP50-95 signals loose boxes that miss the grasp point.',
+    },
+    {
+      id: 'cv1_3',
+      question: 'Overall mAP is 0.85, yet your robot repeatedly fails to detect metal washers ("ring"). What should you inspect FIRST?',
+      options: [
+        'Per-class AP (`m.box.maps`) and the confusion matrix to check if the minority/weak class is hidden by the overall average',
+        'Delete the validation set and deploy anyway',
+        'Increase batch size to 256',
+        'Convert the model to FP64',
+      ],
+      correctIndex: 0,
+      explanation: 'High overall mAP can mask a severe drop on a specific weak or minority class.',
+    },
+  ],
+
+  'cv-inference-benchmarking': [
+    {
+      id: 'cv2_1',
+      question: 'A detector takes 2 ms preprocess, 19 ms inference, and 4 ms NMS per frame. What is its true end-to-end FPS?',
+      options: ['40 FPS (1000 / 25 ms)', '52.6 FPS (1000 / 19 ms)', '25 FPS', '250 FPS'],
+      correctIndex: 0,
+      explanation: 'End-to-end latency includes preprocess + inference + NMS = 25 ms, yielding 1000 / 25 = 40 FPS.',
+    },
+    {
+      id: 'cv2_2',
+      question: 'Why does Ultralytics `model.val()` use a very low confidence threshold (`conf=0.001`) while deployment uses a higher threshold (e.g., 0.45)?',
+      options: [
+        'Low `conf` traces the complete Precision–Recall curve for AP/mAP, whereas deployment picks one operating point (such as the F1 peak)',
+        'Ultralytics ignores `conf` during validation',
+        'Using `conf=0.001` makes the robot move faster',
+        'Deployment always requires `conf=0.99`',
+      ],
+      correctIndex: 0,
+      explanation: 'AP integrates area under the entire PR curve; operational thresholding is a separate deployment decision.',
+    },
+    {
+      id: 'cv2_3',
+      question: 'Why should an inference benchmark warm up for 10–20 iterations, run `batch=1`, and report `p95` latency?',
+      options: [
+        'To exclude one-time GPU init overhead, match live single-frame robot input, and catch tail latency spikes missed by the mean',
+        'To inflate FPS numbers for marketing slides',
+        'Because GPUs cannot run with `batch=1`',
+        'To skip NMS postprocessing',
+      ],
+      correctIndex: 0,
+      explanation: 'Fair real-time benchmarks mimic actual deployment conditions and verify worst-case consistency via p95.',
+    },
+  ],
+
+  'cv-diagnosis-regularization': [
+    {
+      id: 'cv3_1',
+      question: 'Validation loss starts rising after epoch 60 while training loss keeps falling. What is the diagnosis and two sound fixes?',
+      options: [
+        'Overfitting — apply Early Stopping (`patience` + `best.pt`) and add realistic data augmentation or more real operating-condition data',
+        'Underfitting — train for 500 more epochs with no changes',
+        'Perfect fit — deploy the last epoch weights immediately',
+        'Hardware bottleneck — lower batch size to 1 during training',
+      ],
+      correctIndex: 0,
+      explanation: 'Diverging train vs. val loss is the classic signature of overfitting; use early stopping, stronger augmentation, more diverse data, or a smaller/regularized model.',
+    },
+    {
+      id: 'cv3_2',
+      question: 'Why do standard YOLO object detection backbones/heads NOT use Dropout in convolutional layers?',
+      options: [
+        'Conv layers already share weights, adjacent pixels strongly correlate (reconstructing dropped activations), and Dropout clashes with BatchNorm statistics',
+        'PyTorch does not support Dropout on GPUs',
+        'YOLO models cannot overfit',
+        'Dropout is only for audio models',
+      ],
+      correctIndex: 0,
+      explanation: 'Detection YOLO relies on data augmentation, weight decay, and early stopping rather than conv-layer dropout.',
+    },
+    {
+      id: 'cv3_3',
+      question: 'During error analysis, why must you change ONLY ONE variable per new training run?',
+      options: [
+        'Changing multiple variables at once makes it impossible to attribute which change actually improved or degraded metrics',
+        'Ultralytics only allows one hyperparameter per config file',
+        'GPUs overheat if two settings change',
+        'It doubles the number of classes',
+      ],
+      correctIndex: 0,
+      explanation: 'Controlled one-change-per-run experiments isolate causal impact cleanly.',
+    },
+  ],
+
+  'cv-diagnostic-mini-cases': [
+    {
+      id: 'cv4_1',
+      question: 'Case 1 (Wildan): No train–val loss gap, but plastic bottles and cans are heavily swapped in the confusion matrix after setting `hsv_h` to maximum. What is the diagnosis & fix?',
+      options: [
+        'Excessive color augmentation erased the color cue — reduce `hsv_h` to a realistic small value',
+        'Overfitting — enable early stopping',
+        'Underfitting — double the epochs',
+        'Class imbalance — oversample cans',
+      ],
+      correctIndex: 0,
+      explanation: 'Extreme hue jitter turned blue bottles orange and orange cans blue, destroying a primary discriminative feature.',
+    },
+    {
+      id: 'cv4_2',
+      question: 'Case 2 (Cris): Test recall in bright daylight is 0.84, but recall under dim evening lights on the robot drops to 0.41 (0 of 900 train photos are dim). Best action?',
+      options: [
+        'Collect dim-lighting photos and add realistic brightness augmentation (`hsv_v`) to fix the dataset mismatch',
+        'Lower confidence threshold to 0.15 without changing data',
+        'Switch to a smaller model to stop overfitting',
+        'Deploy as-is because test mAP is 0.72',
+      ],
+      correctIndex: 0,
+      explanation: 'Lowering confidence alone tanks precision to 0.52 due to shadows; the model needs representative dim-light data and `hsv_v` augmentation.',
+    },
+    {
+      id: 'cv4_3',
+      question: 'Case 3 (Dika): Precision is 0.58, Recall is 0.82, and auditing 40 FPs reveals 23 are real objects that were never annotated in ground truth. Best action?',
+      options: [
+        'Audit and repair missing annotations across the dataset, then retrain',
+        'Upgrade from YOLOv8n to YOLOv8s',
+        'Raise confidence threshold to 0.85',
+        'Add stronger mosaic augmentation',
+      ],
+      correctIndex: 0,
+      explanation: 'Metrics are only as accurate as their ground truth; fixing missing labels raises precision cleanly from 0.58 to 0.86.',
+    },
+    {
+      id: 'cv4_4',
+      question: 'Case 4 (Jemima): Validation mAP50-95 is 0.70 and F1 peaks at `conf=0.45`, but the robot runs at `conf=0.85` giving Precision 0.97 and Recall 0.48. Best action?',
+      options: [
+        'Lower the deployment confidence threshold to ~0.45 (no retraining needed)',
+        'Train for 100 more epochs',
+        'Oversample both classes',
+        'Add heavier dropout',
+      ],
+      correctIndex: 0,
+      explanation: 'The model weights are already solid; setting `conf` near the validation F1 peak boosts recall to 0.86 while keeping precision at 0.90.',
+    },
+    {
+      id: 'cv4_5',
+      question: 'Case 5 (Nadia): Small-object AP is 0.21 (large is 0.78) at `imgsz=320`, while Jetson runs at 90 FPS (target ≥ 30 FPS). Best action?',
+      options: [
+        'Increase input resolution `imgsz` from 320 to 640, using excess FPS headroom to restore small-object pixels',
+        'Keep `imgsz=320` and switch to YOLOv8s',
+        'Enable early stopping',
+        'Train for more epochs at `imgsz=320`',
+      ],
+      correctIndex: 0,
+      explanation: 'At 320px, small cans shrink to ~12px; raising `imgsz` to 640 restores visual detail (small AP 0.21 → 0.58) while staying at 40 FPS (> 30 FPS target).',
+    },
+  ],
 }
 
 export const TRACK_FALLBACK_QUIZZES: Record<string, QuizQuestion[]> = {
@@ -1479,6 +2004,34 @@ export const TRACK_FALLBACK_QUIZZES: Record<string, QuizQuestion[]> = {
       ],
       correctIndex: 0,
       explanation: 'Build a simple baseline quickly, measure on a clean dev set, and use error analysis to guide improvements.',
+    },
+  ],
+  'dl-handbook': [
+    {
+      id: 'dlh_fb1',
+      question: 'Which pairing of output activation and loss function is standard for multi-class classification?',
+      options: [
+        'Softmax output with Categorical (or Sparse Categorical) Cross-Entropy loss',
+        'ReLU output with Mean Squared Error',
+        'Sigmoid output with Hinge Loss',
+        'Linear output with Binary Cross-Entropy',
+      ],
+      correctIndex: 0,
+      explanation: 'Softmax converts logits into a probability distribution summing to 1 across classes, paired naturally with Cross-Entropy.',
+    },
+  ],
+  'cv-detection-eval': [
+    {
+      id: 'cv_fb1',
+      question: 'What is the three-stage engineering workflow for evaluating and improving an object detector?',
+      options: [
+        'Measure (metrics & speed) → Diagnose (overfitting, imbalance, FP/FN) → Improve (one controlled change per run)',
+        'Guess → Retrain randomly → Deploy without testing',
+        'Collect test data → Train on test data → Report accuracy',
+        'Maximize FPS to 200 regardless of recall',
+      ],
+      correctIndex: 0,
+      explanation: 'Disciplined evaluation turns quantitative metrics and error inspection into single-variable improvements.',
     },
   ],
 }

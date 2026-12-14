@@ -400,14 +400,14 @@ export function HomePage({ onOpenAuth }: HomePageProps) {
                   <div>
                     {selectedCourseId === 'all' && course && (
                       <p className="text-[11px] font-medium text-slate-500 mb-0.5">
-                        {t(`course.${course.id}.title`) || course.title}
+                        {course.title}
                       </p>
                     )}
                     <h3 className="text-lg font-bold text-white">
-                      {t(`track.${track.id}.title`) || track.title}
+                      {track.title}
                     </h3>
                     <p className="mt-1 text-xs text-slate-400 leading-relaxed">
-                      {t(`track.${track.id}.subtitle`) || track.subtitle}
+                      {track.subtitle}
                     </p>
                   </div>
                 </div>

@@ -71,8 +71,18 @@ export const en = {
   "course.ml-engineering.title": "Machine Learning & AI Engineering",
   "course.ml-engineering.subtitle": "Production LLM/VLM systems: GPU hardware, SLURM orchestration, distributed training, and inference.",
   "course.ml-engineering.level": "Intermediate → Advanced",
+  "course.practical-deep-learning.title": "Practical Deep Learning Handbook",
+  "course.practical-deep-learning.subtitle": "Beginner-friendly guide to neural networks, MLP/CNN/RNN/LSTM/GAN/Transformers, TF/Keras/PyTorch, Vision, NLP, and best practices.",
+  "course.practical-deep-learning.level": "Beginner → Intermediate",
+  "course.cv-object-detection.title": "Object Detection Evaluation & Diagnosis (YOLO)",
+  "course.cv-object-detection.subtitle": "Measure IoU, mAP, confusion matrices, and edge FPS; diagnose underfitting, overfitting, imbalance, and 5 robot vision mini cases.",
+  "course.cv-object-detection.level": "Intermediate",
   "track.deep-learning.title": "Deep Learning Specialization",
   "track.deep-learning.subtitle": "Andrew Ng Deep Learning Specialization notes: Neural Nets, Tuning, Structuring, CNNs & RNNs.",
+  "track.dl-handbook.title": "Practical Deep Learning Guide",
+  "track.dl-handbook.subtitle": "Core concepts, model architectures, Python frameworks, Vision, NLP, and tuning workflows.",
+  "track.cv-detection-eval.title": "Object Detection Evaluation & Diagnosis",
+  "track.cv-detection-eval.subtitle": "IoU, PR curves, mAP, latency benchmarking, overfitting/imbalance diagnosis, and 5 robot vision cases.",
 
   // Catalog
   "catalog.title": "Curriculum Catalog",

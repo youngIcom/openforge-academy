@@ -120,6 +120,30 @@ export const LAB_TRANSLATIONS_ID: Record<string, LabTranslation> = {
       'Implementasikan `stable_softmax(logits)` dengan mengurangi `max(logits)` sebelum menghitung `math.exp(...)` agar logit sequence/attention yang besar tidak mengalami overflow.',
     hint: '`m = max(logits)`; `exps = [math.exp(x - m) for x in logits]`; `total = sum(exps)`; `return [e / total for e in exps]`.',
   },
+  'dlh-activations-gd': {
+    title: 'Lab Fungsi Aktivasi, MSE Loss & Gradient Descent',
+    prompt:
+      'Implementasikan `relu(x)`, `leaky_relu(x, alpha=0.01)`, `mse_loss(y_true, y_pred)`, dan `sgd_step(w, grad, lr)` yang mengembalikan `w - lr * grad`.',
+    hint: '`relu(x) = max(0.0, x)`, `leaky_relu(x, alpha) = x if x > 0 else alpha * x`, `mse_loss = sum((a - b)**2 for a, b in zip(y_true, y_pred)) / len(y_true)`.',
+  },
+  'dlh-early-stopping': {
+    title: 'Lab Simulator Early Stopping',
+    prompt:
+      'Implementasikan `simulate_early_stopping(val_losses, patience)` yang mengembalikan `(stopped_epoch, best_epoch, best_loss)` dengan penomoran epoch berbasis 1. Berhenti begitu `patience` epoch berturut-turut gagal mengalahkan `best_loss` secara ketat.',
+    hint: 'Lacak `best_loss = float("inf")`, `best_epoch = 0`, dan `no_improve = 0`. Iterasi dengan `for epoch, loss in enumerate(val_losses, start=1): ...`.',
+  },
+  'cv-bbox-iou': {
+    title: 'Lab Bounding Box IoU & Klasifikasi Deteksi (TP/FP)',
+    prompt:
+      'Implementasikan `compute_iou(box_a, box_b)` untuk kotak `[x1, y1, x2, y2]` dan `classify_detection(iou, pred_cls, gt_cls, iou_thresh=0.5)` yang mengembalikan `"TP"` jika `iou >= iou_thresh` dan `pred_cls == gt_cls`, selain itu `"FP"`.',
+    hint: 'Irisan: `inter_w = max(0.0, min(ax2, bx2) - max(ax1, bx1))`, `inter_h = max(0.0, min(ay2, by2) - max(ay1, by1))`. Gabungan = `area_a + area_b - inter_area`.',
+  },
+  'cv-latency-fps': {
+    title: 'Lab Benchmark Latency End-to-End, FPS & p95',
+    prompt:
+      'Implementasikan `end_to_end_fps(pre_ms, inf_ms, nms_ms)` (`1000.0 / (pre_ms + inf_ms + nms_ms)`) dan `latency_p95(latencies_ms)` untuk menghitung persentil ke-95 menggunakan indeks *nearest-rank* pada daftar terurut (`sorted_vals[math.ceil(0.95 * n) - 1]`).',
+    hint: 'Jumlahkan ketiga tahap untuk latency end-to-end. Untuk p95: urutkan naik, lalu `idx = max(0, math.ceil(0.95 * len(vals)) - 1)`.',
+  },
 }
 
 export const QUIZ_TRANSLATIONS_ID: Record<string, QuizTranslation> = {
@@ -707,5 +731,280 @@ export const QUIZ_TRANSLATIONS_ID: Record<string, QuizTranslation> = {
       'Menghindari analisis error',
     ],
     explanation: 'Bangun baseline sederhana dengan cepat, ukur di dev set yang bersih, dan gunakan analisis error untuk mengarahkan perbaikan.',
+  },
+  dlh1_1: {
+    question: 'Mengapa ReLU umumnya lebih dipilih daripada Sigmoid pada hidden layer jaringan dalam?',
+    options: [
+      'ReLU menghindari saturasi dan vanishing gradient untuk input positif serta lebih cepat dihitung',
+      'ReLU menghasilkan probabilitas yang berjumlah 1',
+      'Sigmoid tidak dapat diturunkan',
+      'ReLU menghilangkan kebutuhan backpropagation',
+    ],
+    explanation: 'Turunan Sigmoid mengecil mendekati nol pada nilai ekstrem sehingga memicu vanishing gradient, sedangkan ReLU menjaga kemiringan konstan 1 untuk x > 0.',
+  },
+  dlh1_2: {
+    question: 'Apa yang digabungkan oleh Adam dibandingkan Mini-Batch SGD biasa?',
+    options: [
+      'Momentum momen pertama ditambah learning rate adaptif per parameter dari kuadrat gradien',
+      'Ekstraksi fitur manual',
+      'Nol overhead memori',
+      'Penghapusan fungsi loss',
+    ],
+    explanation: 'Adam melacak rata-rata bergerak gradien (momentum) sekaligus rata-rata kuadrat gradien (varians) dengan koreksi bias.',
+  },
+  dlh2_1: {
+    question: 'Bagaimana LSTM mengatasi masalah vanishing gradient pada RNN biasa?',
+    options: [
+      'Dengan menjaga jalur Cell State yang diatur oleh gerbang Forget, Input, dan Output',
+      'Dengan mengganti semua hidden layer dengan MaxPooling2D',
+      'Dengan mematikan backpropagation lintas waktu',
+      'Dengan membatasi panjang input maksimal 3 kata',
+    ],
+    explanation: 'Jalur aditif Cell State memungkinkan gradien mengalir melewati sekuens panjang tanpa terus-menerus dikalikan bobot kecil.',
+  },
+  dlh2_2: {
+    question: 'Apa yang membedakan Transformer dari RNN/LSTM saat memproses kalimat?',
+    options: [
+      'Self-attention memodelkan hubungan berpasangan antar semua token secara paralel tanpa terhambat jarak',
+      'Transformer hanya dapat membaca kata satu per satu secara berurutan',
+      'Transformer tidak dapat di-pretrain',
+      'Transformer hanya bekerja untuk file CSV tabular',
+    ],
+    explanation: 'Self-attention menghubungkan tiap token ke seluruh token lain secara langsung, memungkinkan pelatihan paralel di GPU dan konteks jarak jauh yang kuat.',
+  },
+  dlh3_1: {
+    question: 'Dalam loop pelatihan PyTorch, mengapa kita wajib memanggil `optimizer.zero_grad()` di setiap iterasi?',
+    options: [
+      'Karena secara bawaan PyTorch mengakumulasi gradien ke buffer `.grad` dari iterasi sebelumnya',
+      'Untuk mengembalikan bobot model ke angka acak',
+      'Untuk memindahkan tensor dari GPU ke CPU',
+      'Untuk mematikan autograd secara permanen',
+    ],
+    explanation: 'Tanpa membersihkan `.grad` tiap langkah, gradien dari batch sebelumnya akan terus dijumlahkan ke batch saat ini.',
+  },
+  dlh3_2: {
+    question: 'Mengapa `model.eval()` dan `with torch.no_grad():` perlu dipakai saat evaluasi di PyTorch?',
+    options: [
+      'Untuk menonaktifkan perilaku training Dropout/BatchNorm dan tidak menyimpan graf autograd agar inferensi lebih cepat dan hemat memori',
+      'Untuk menggandakan learning rate saat validasi',
+      'Untuk melatih validation split',
+      'Untuk mengubah tensor PyTorch menjadi model Keras',
+    ],
+    explanation: '`model.eval()` mengalihkan Dropout dan BatchNorm ke mode inferensi, sementara `torch.no_grad()` menghemat memori dan komputasi.',
+  },
+  dlh4_1: {
+    question: 'Apa perbedaan utama antara Semantic Segmentation dan Instance Segmentation?',
+    options: [
+      'Semantic segmentation memberi label yang sama bagi semua piksel sekelas, sedangkan instance segmentation memisahkan tiap objek individual dari kelas yang sama',
+      'Instance segmentation hanya menghasilkan satu label per gambar',
+      'Semantic segmentation memakai bounding box bukan piksel',
+      'Keduanya merupakan tugas yang identik',
+    ],
+    explanation: 'Instance segmentation membedakan `kucing_1` dan `kucing_2` di tingkat piksel, sementara semantic segmentation melabeli keduanya cukup sebagai `kucing`.',
+  },
+  dlh4_2: {
+    question: 'Mengapa U-Net menambahkan skip connection antara encoder dan decoder?',
+    options: [
+      'Untuk mempertahankan detail tepi spasial halus yang hilang saat proses downsampling di encoder',
+      'Untuk menghilangkan kebutuhan layer konvolusi',
+      'Untuk mengurangi jumlah kelas output menjadi 1',
+      'Untuk mengubah gambar RGB menjadi audio',
+    ],
+    explanation: 'Skip connection menggabungkan feature map beresolusi tinggi dari encoder dengan fitur upsampling di decoder agar batas masker tetap tajam.',
+  },
+  dlh5_1: {
+    question: 'Mengapa kata negasi seperti "tidak" atau "not" TIDAK boleh dihapus sembarangan saat prapemrosesan analisis sentimen?',
+    options: [
+      'Menghapus negasi membalikkan polaritas kalimat seperti "tidak enak" menjadi "enak"',
+      'Pustaka tokenizer akan error jika menemukan kata negasi',
+      'Kata negasi mempercepat clock GPU',
+      'Embedding tidak bisa merepresentasikan kata pendek',
+    ],
+    explanation: 'Sentimen sangat bergantung pada pembalik makna; daftar stopword yang terlalu agresif sering menghapus sinyal terpenting.',
+  },
+  dlh5_2: {
+    question: 'Mengapa greedy decoding (`argmax`) sering menghasilkan teks berulang-ulang saat generasi teks?',
+    options: [
+      'Selalu memilih satu kata berprobabilitas tertinggi mengunci model dalam siklus pengulangan berprobabilitas tinggi',
+      'Argmax memilih kata di luar kosakata secara acak',
+      'Greedy decoding mengabaikan bobot model',
+      'Probabilitas softmax tidak bisa melebihi 0,5',
+    ],
+    explanation: 'Temperature scaling, top-k, dan top-p (nucleus) sampling menambahkan variasi terkendali untuk memutus pengulangan.',
+  },
+  dlh6_1: {
+    question: 'Mengapa Bayesian Optimization sering dipilih ketimbang Grid Search untuk pencarian hyperparameter deep learning yang mahal?',
+    options: [
+      'Memakai model probabilistik dari hasil percobaan sebelumnya untuk memfokuskan pencarian ke area menjanjikan dengan jauh lebih sedikit run',
+      'Menguji seluruh kombinasi secara tuntas dalam nol detik',
+      'Menghilangkan kebutuhan validation set',
+      'Hanya menyetel batch size',
+    ],
+    explanation: 'Grid Search membengkak eksponensial seiring jumlah parameter, sedangkan Bayesian Optimization menyeimbangkan eksplorasi dan eksploitasi secara efisien.',
+  },
+  dlh6_2: {
+    question: 'Mengapa `StandardScaler().fit_transform()` wajib di-fit HANYA pada data latih (bukan gabungan train + test)?',
+    options: [
+      'Melakukan fit pada statistik test set membocorkan distribusi data uji ke pelatihan (data leakage) sehingga skor evaluasi terlalu optimistis',
+      'Test set tidak berisi angka numerik',
+      'StandardScaler akan error jika diberi array uji',
+      'Untuk sengaja menurunkan akurasi latih',
+    ],
+    explanation: 'Mencegah kebocoran data mengharuskan statistik skala dihitung murni dari data latih lalu diterapkan ke val/test lewat `.transform()`.',
+  },
+  cv1_1: {
+    question: 'Mengapa True Negative (TN) TIDAK dipakai dalam evaluasi deteksi objek?',
+    options: [
+      'Karena jumlah area kotak latar belakang kosong yang mungkin ada di sebuah gambar tak terhingga dan tidak terdefinisi',
+      'Karena detektor objek tidak pernah melewatkan objek',
+      'Karena IoU bisa bernilai negatif',
+      'Karena YOLO tidak memprediksi label kelas',
+    ],
+    explanation: 'Berbeda dengan klasifikasi citra utuh, tidak ada jumlah pasti kandidat kotak latar belakang untuk dihitung sebagai True Negative.',
+  },
+  cv1_2: {
+    question: 'Model A memiliki mAP50 = 0,92 dan mAP50-95 = 0,55. Model B memiliki mAP50 = 0,88 dan mAP50-95 = 0,68. Mana yang lebih cocok untuk grasping robot, dan mengapa?',
+    options: [
+      'Model B — mAP50-95 lebih tinggi membuktikan kotak lokalisasinya jauh lebih pas pada threshold IoU ketat (0,50–0,95)',
+      'Model A — mAP50 selalu satu-satunya metrik penting untuk gripper',
+      'Keduanya sama karena mAP mengabaikan koordinat kotak',
+      'Tidak keduanya — grasping hanya memakai True Negative',
+    ],
+    explanation: 'Gripper robot butuh titik koordinat yang presisi; mAP50 tinggi tetapi mAP50-95 rendah menandakan kotak terlalu longgar sehingga grasp mudah meleset.',
+  },
+  cv1_3: {
+    question: 'mAP total mencapai 0,85, tetapi robot sering gagal mengambil ring logam. Apa yang harus Anda periksa PERTAMA KALI?',
+    options: [
+      'AP per kelas (`m.box.maps`) dan confusion matrix untuk mengecek apakah kelas lemah/minoritas tertutup oleh nilai rata-rata',
+      'Hapus validation set lalu langsung deploy',
+      'Naikkan batch size menjadi 256',
+      'Ubah presisi model menjadi FP64',
+    ],
+    explanation: 'Nilai rata-rata mAP total sering menyembunyikan performa kelas minoritas yang buruk.',
+  },
+  cv2_1: {
+    question: 'Sebuah detektor memerlukan 2 ms preprocess, 19 ms inference, dan 4 ms NMS per frame. Berapa FPS end-to-end sebenarnya?',
+    options: ['40 FPS (1000 / 25 ms)', '52,6 FPS (1000 / 19 ms)', '25 FPS', '250 FPS'],
+    explanation: 'Latency end-to-end menjumlahkan preprocess + inference + NMS = 25 ms, sehingga FPS = 1000 / 25 = 40 FPS.',
+  },
+  cv2_2: {
+    question: 'Mengapa `model.val()` di Ultralytics memakai `conf=0.001` sedangkan saat deployment di robot dipakai threshold lebih tinggi (mis. 0,45)?',
+    options: [
+      '`conf` rendah membentuk kurva Precision–Recall lengkap untuk menghitung AP/mAP, sedangkan deployment memilih satu titik kerja (seperti puncak F1)',
+      'Ultralytics mengabaikan parameter `conf` saat validasi',
+      'Memakai `conf=0.001` membuat robot bergerak lebih cepat',
+      'Deployment selalu wajib memakai `conf=0.99`',
+    ],
+    explanation: 'AP adalah luas di bawah seluruh kurva PR; pemilihan threshold operasional dilakukan terpisah sesuai kebutuhan tugas robot.',
+  },
+  cv2_3: {
+    question: 'Mengapa benchmark inferensi harus melakukan warm-up 10–20 iterasi, memakai `batch=1`, dan melaporkan latency `p95`?',
+    options: [
+      'Untuk membuang overhead inisialisasi GPU, menyamai kondisi frame tunggal di robot, serta menangkap lonjakan latency ekor yang tersembunyi di rata-rata',
+      'Untuk membesarkan angka FPS di slide presentasi',
+      'Karena GPU tidak bisa menjalankan `batch=1`',
+      'Untuk melewati tahap NMS',
+    ],
+    explanation: 'Benchmark yang adil meniru kondisi nyata di robot dan menjamin konsistensi batas waktu real-time lewat p95.',
+  },
+  cv3_1: {
+    question: 'Val loss mulai naik sejak epoch 60 sementara train loss terus turun. Apa diagnosisnya dan dua tindakan yang tepat?',
+    options: [
+      'Overfitting — aktifkan Early Stopping (`patience` + `best.pt`) dan perkuat augmentasi realistis atau tambah data kondisi operasi nyata',
+      'Underfitting — latih 500 epoch lagi tanpa perubahan',
+      'Model sudah pas — langsung deploy bobot epoch terakhir',
+      'Bottleneck hardware — turunkan batch size menjadi 1 saat pelatihan',
+    ],
+    explanation: 'Celah train loss dan val loss yang melebar adalah tanda klasik overfitting; atasi dengan early stopping, augmentasi, data baru, atau model lebih kecil.',
+  },
+  cv3_2: {
+    question: 'Mengapa detektor objek YOLO standar TIDAK memakai Dropout pada lapisan konvolusi?',
+    options: [
+      'Layer konvolusi sudah berbagi bobot, piksel tetangga saling berkorelasi (menambal aktivasi yang dimatikan), dan Dropout mengganggu statistik BatchNorm',
+      'PyTorch tidak mendukung Dropout di GPU',
+      'Model YOLO tidak mungkin overfitting',
+      'Dropout hanya untuk model audio',
+    ],
+    explanation: 'YOLO untuk deteksi objek mengandalkan augmentasi data, weight decay, dan early stopping ketimbang dropout di layer konvolusi.',
+  },
+  cv3_3: {
+    question: 'Saat melakukan analisis error, mengapa kita wajib mengubah HANYA SATU hal per run baru?',
+    options: [
+      'Mengubah beberapa hal sekaligus membuat kita tidak tahu perubahan mana yang benar-benar membantu atau merusak performa',
+      'Ultralytics hanya menerima satu hyperparameter per file konfigurasi',
+      'GPU menjadi terlalu panas jika dua pengaturan berubah',
+      'Mengubah dua hal menggandakan jumlah kelas',
+    ],
+    explanation: 'Eksperimen terkendali dengan satu perubahan per run memastikan evaluasi dampak kausal yang akurat.',
+  },
+  cv4_1: {
+    question: 'Kasus 1 (Wildan): Tidak ada celah train–val loss, tetapi plastik dan kaleng sering tertukar di confusion matrix setelah `hsv_h` disetel maksimal. Diagnosis & tindakan?',
+    options: [
+      'Augmentasi warna berlebihan menghapus petunjuk warna — kecilkan `hsv_h` ke nilai wajar',
+      'Overfitting — aktifkan early stopping',
+      'Underfitting — tambah jumlah epoch',
+      'Class imbalance — oversampling kaleng',
+    ],
+    explanation: 'Pengacakan hue ekstrem membuat botol biru menjadi oranye dan kaleng oranye menjadi biru sehingga menghilangkan fitur pembeda utamanya.',
+  },
+  cv4_2: {
+    question: 'Kasus 2 (Cris): Recall test set siang 0,84, tetapi recall di robot saat lampu sore redup turun ke 0,41 (0 dari 900 foto latih diambil saat redup). Tindakan terbaik?',
+    options: [
+      'Tambah foto kondisi redup dan augmentasi kecerahan (`hsv_v`) untuk mengatasi ketidaksesuaian data',
+      'Turunkan confidence threshold ke 0,15 tanpa menambah data',
+      'Ganti ke model lebih kecil agar tidak overfitting',
+      'Lanjut deployment karena mAP test set sudah 0,72',
+    ],
+    explanation: 'Menurunkan threshold saja membuat precision anjlok ke 0,52 karena bayangan terdeteksi; model membutuhkan data redup dan augmentasi `hsv_v`.',
+  },
+  cv4_3: {
+    question: 'Kasus 3 (Dika): Precision 0,58, Recall 0,82, dan audit 40 FP menemukan 23 ternyata objek nyata yang lupa dilabeli di ground truth. Tindakan terbaik?',
+    options: [
+      'Audit dan perbaiki seluruh anotasi yang terlewat, lalu latih ulang',
+      'Ganti dari YOLOv8n ke YOLOv8s',
+      'Naikkan confidence threshold ke 0,85',
+      'Tambahkan augmentasi mosaic lebih kuat',
+    ],
+    explanation: 'Metrik hanya sebaik ground truth-nya; memperbaiki label yang bolong menaikkan precision bersih dari 0,58 menjadi 0,86.',
+  },
+  cv4_4: {
+    question: 'Kasus 4 (Jemima): mAP50-95 validasi 0,70 dan puncak kurva F1 di `conf=0,45`, tetapi robot dipasang `conf=0,85` sehingga Precision 0,97 dan Recall 0,48. Tindakan terbaik?',
+    options: [
+      'Turunkan confidence threshold deployment ke ~0,45 (tanpa perlu melatih ulang)',
+      'Latih ulang selama 100 epoch tambahan',
+      'Lakukan oversampling kedua kelas',
+      'Tambahkan dropout lebih besar',
+    ],
+    explanation: 'Bobot model sudah sehat; menyetel `conf` ke puncak F1 mengangkat recall menjadi 0,86 sambil mempertahankan precision di 0,90.',
+  },
+  cv4_5: {
+    question: 'Kasus 5 (Nadia): AP objek kecil 0,21 (besar 0,78) pada `imgsz=320`, sementara Jetson berjalan 90 FPS (target ≥ 30 FPS). Tindakan terbaik?',
+    options: [
+      'Naikkan resolusi input `imgsz` dari 320 ke 640, memanfaatkan sisa ruang FPS untuk memulihkan piksel objek kecil',
+      'Pertahankan `imgsz=320` dan ganti ke YOLOv8s',
+      'Aktifkan early stopping',
+      'Tambah epoch pelatihan di `imgsz=320`',
+    ],
+    explanation: 'Pada 320px, kaleng menyusut menjadi ±12px; menaikkan `imgsz` ke 640 memulihkan detail visual (AP kecil 0,21 → 0,58) dengan FPS 40 (masih di atas target 30).',
+  },
+  dlh_fb1: {
+    question: 'Pasangan fungsi aktivasi output dan loss function manakah yang standar untuk klasifikasi multi-kelas?',
+    options: [
+      'Output Softmax dengan Categorical (atau Sparse Categorical) Cross-Entropy',
+      'Output ReLU dengan Mean Squared Error',
+      'Output Sigmoid dengan Hinge Loss',
+      'Output Linear dengan Binary Cross-Entropy',
+    ],
+    explanation: 'Softmax mengubah logit menjadi distribusi probabilitas yang berjumlah 1 lintas kelas dan berpasangan alami dengan Cross-Entropy.',
+  },
+  cv_fb1: {
+    question: 'Apa alur kerja rekayasa tiga tahap dalam mengevaluasi dan memperbaiki detektor objek?',
+    options: [
+      'Ukur (metrik & kecepatan) → Diagnosis (overfitting, imbalance, FP/FN) → Perbaiki (satu perubahan terkendali per run)',
+      'Tebak → Latih ulang acak → Deploy tanpa pengujian',
+      'Kumpulkan test set → Latih pada test set → Laporkan akurasi',
+      'Maksimalkan FPS hingga 200 tanpa peduli recall',
+    ],
+    explanation: 'Evaluasi disiplin mengubah angka metrik dan inspeksi error menjadi perbaikan satu variabel yang terukur.',
   },
 }

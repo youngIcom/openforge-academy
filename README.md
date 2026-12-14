@@ -7,9 +7,13 @@ Free, open-source interactive learning platform for **Programming, Machine Learn
 
 ## Key Features
 
-- **Structured Tracks & 48 Interactive Chapters:** Flagship *Machine Learning & AI Engineering* curriculum covering GPU hardware, SLURM/Kubernetes orchestration, distributed training, inference math, and debugging — designed to expand with additional Programming & Systems paths.
-- **In-Browser Python Labs (Monaco Editor + Pyodide WASM):** 12 auto-graded ML engineering coding labs plus a live Python scratchpad on every chapter, running 100% client-side.
-- **Interactive Concept Quizzes:** Instant-feedback quizzes across all 48 chapters with best-score tracking.
+- **Multi-Course Bilingual Curriculum (EN & ID):**
+  - *Deep Learning Specialization (Andrew Ng)* — 6 bilingual chapters.
+  - *Machine Learning & AI Engineering* — 48 chapters across 7 production LLM/VLM tracks.
+  - *Practical Deep Learning Handbook* — 6 bilingual chapters covering foundations, architectures, TF/Keras/PyTorch/Scikit-learn, Vision, NLP, and best practices.
+  - *Object Detection Evaluation & Diagnosis (YOLO)* — 4 bilingual chapters covering IoU/mAP, edge FPS benchmarking, overfitting/imbalance diagnosis, and 5 robot vision mini cases.
+- **In-Browser Python Labs (Monaco Editor + Pyodide WASM):** Auto-graded coding labs plus a live Python scratchpad on every chapter, running 100% client-side.
+- **Interactive Concept Quizzes:** Instant-feedback bilingual quizzes across all chapters with best-score tracking.
 - **GitHub Codespaces Integration:** One-click launch for heavy GPU, SLURM, and multi-file CLI chapters.
 - **Local Mode + Free Supabase Cloud Sync:** Automatic `localStorage` persistence out of the box, with optional GitHub/Email login and cross-device progress sync via Supabase.
 
@@ -18,7 +22,11 @@ Free, open-source interactive learning platform for **Programming, Machine Learn
 ```text
 .
 ├── .github/workflows/deploy.yml   # GitHub Pages CI/CD deployment
-├── ml-engineering/                # Flagship open curriculum source & assets
+├── Andrew-NG-Notes/               # Deep Learning Specialization (EN)
+├── practical-deep-learning/       # Practical Deep Learning Handbook (EN)
+├── cv-object-detection/           # Object Detection Evaluation & Diagnosis (EN)
+├── content-id/                    # Indonesian (ID) Markdown translations
+├── ml-engineering/                # Flagship ML Engineering curriculum & assets
 └── web/                           # React + TypeScript + Vite + Pyodide web app
 ```
 

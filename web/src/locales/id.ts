@@ -70,8 +70,18 @@ export const id: Record<TranslationKey, string> = {
   "course.ml-engineering.title": "Machine Learning & AI Engineering",
   "course.ml-engineering.subtitle": "Sistem LLM/VLM produksi: perangkat keras GPU, orkestrasi SLURM, pelatihan terdistribusi, dan inferensi.",
   "course.ml-engineering.level": "Menengah → Mahir",
+  "course.practical-deep-learning.title": "Panduan Praktis Deep Learning",
+  "course.practical-deep-learning.subtitle": "Panduan lengkap pemula: neural network, MLP/CNN/RNN/LSTM/GAN/Transformer, TF/Keras/PyTorch, Vision, NLP, dan praktik terbaik.",
+  "course.practical-deep-learning.level": "Pemula → Menengah",
+  "course.cv-object-detection.title": "Evaluasi & Diagnosis Deteksi Objek (YOLO)",
+  "course.cv-object-detection.subtitle": "Mengukur IoU, mAP, confusion matrix, dan FPS edge; mendiagnosis underfitting, overfitting, imbalance, serta 5 studi kasus robot visi.",
+  "course.cv-object-detection.level": "Menengah",
   "track.deep-learning.title": "Spesialisasi Deep Learning",
   "track.deep-learning.subtitle": "Catatan Spesialisasi Deep Learning Andrew Ng: Neural Nets, Tuning, Structuring, CNN & RNN.",
+  "track.dl-handbook.title": "Panduan Praktis Deep Learning",
+  "track.dl-handbook.subtitle": "Konsep dasar, arsitektur model, framework Python, Vision, NLP, dan alur optimasi.",
+  "track.cv-detection-eval.title": "Evaluasi & Diagnosis Deteksi Objek",
+  "track.cv-detection-eval.subtitle": "IoU, kurva PR, mAP, benchmark latency, diagnosis overfitting/imbalance, dan 5 kasus robot visi.",
 
   // Catalog
   "catalog.title": "Katalog Kurikulum",

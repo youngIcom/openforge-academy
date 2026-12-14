@@ -24,3 +24,6 @@ Andrew-NG-Notes/Deep Learning Notebooks by Andrew NG/
 Andrew-NG-Notes/Machine Learning notebooks By Andrew NG/
 Andrew-NG-Notes/Notebooks/
 Andrew-NG-Notes/*.pdf
+
+# Local raw content staging directory (keep binary PDFs/MP4s out of Git)
+bahan_konten/

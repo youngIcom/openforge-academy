@@ -9,6 +9,8 @@ const WEB_ROOT = path.resolve(__dirname, '..')
 const REPO_ROOT = path.resolve(WEB_ROOT, '..')
 const ML_ENG_ROOT = path.join(REPO_ROOT, 'ml-engineering')
 const ANDREW_NG_ROOT = path.join(REPO_ROOT, 'Andrew-NG-Notes')
+const DL_HANDBOOK_ROOT = path.join(REPO_ROOT, 'practical-deep-learning')
+const CV_DETECTION_ROOT = path.join(REPO_ROOT, 'cv-object-detection')
 const CONTENT_ID_DIR = path.join(REPO_ROOT, 'content-id')
 const GENERATED_DIR = path.join(WEB_ROOT, 'src', 'generated')
 const LESSONS_OUT_DIR = path.join(WEB_ROOT, 'public', 'content-lessons')
@@ -42,6 +44,34 @@ const COURSE_DEFINITIONS = [
     levelId: 'Menengah → Mahir',
     attribution: 'Stas Bekman — Machine Learning Engineering Open Book',
     repoUrl: 'https://github.com/stas00/ml-engineering',
+  },
+  {
+    id: 'practical-deep-learning',
+    order: 3,
+    title: 'Practical Deep Learning Handbook',
+    titleId: 'Panduan Praktis Deep Learning',
+    subtitle:
+      'Beginner-friendly guide to neural networks, MLP/CNN/RNN/LSTM/GAN/Transformers, TF/Keras/PyTorch, Vision, NLP, and best practices.',
+    subtitleId:
+      'Panduan lengkap pemula: neural network, MLP/CNN/RNN/LSTM/GAN/Transformer, TF/Keras/PyTorch, Vision, NLP, dan praktik terbaik.',
+    level: 'Beginner → Intermediate',
+    levelId: 'Pemula → Menengah',
+    attribution: 'OpenForge Academy Curated Synthesis (inspired by Tim Datasans Deep Learning Cheatsheet)',
+    repoUrl: 'https://github.com/youngIcom/openforge-academy',
+  },
+  {
+    id: 'cv-object-detection',
+    order: 4,
+    title: 'Object Detection Evaluation & Diagnosis (YOLO)',
+    titleId: 'Evaluasi & Diagnosis Deteksi Objek (YOLO)',
+    subtitle:
+      'Measure IoU, mAP, confusion matrices, and edge FPS; diagnose underfitting, overfitting, imbalance, and 5 robot vision mini cases.',
+    subtitleId:
+      'Mengukur IoU, mAP, confusion matrix, dan FPS edge; mendiagnosis underfitting, overfitting, imbalance, serta 5 studi kasus robot visi.',
+    level: 'Intermediate',
+    levelId: 'Menengah',
+    attribution: 'OpenForge Academy Computer Vision Lab (adapted from RET503 Object Detection Evaluation)',
+    repoUrl: 'https://github.com/youngIcom/openforge-academy',
   },
 ]
 
@@ -140,6 +170,32 @@ const TRACK_DEFINITIONS = [
     icon: 'Brain',
     accentColor: 'cyan',
   },
+  {
+    id: 'dl-handbook',
+    courseId: 'practical-deep-learning',
+    order: 9,
+    title: 'Practical Deep Learning Guide',
+    titleId: 'Panduan Praktis Deep Learning',
+    subtitle:
+      'Core concepts, model architectures, Python frameworks, Vision, NLP, and tuning workflows.',
+    subtitleId:
+      'Konsep dasar, arsitektur model, framework Python, Vision, NLP, dan alur optimasi.',
+    icon: 'Layers',
+    accentColor: 'teal',
+  },
+  {
+    id: 'cv-detection-eval',
+    courseId: 'cv-object-detection',
+    order: 10,
+    title: 'Object Detection Evaluation & Diagnosis',
+    titleId: 'Evaluasi & Diagnosis Deteksi Objek',
+    subtitle:
+      'IoU, PR curves, mAP, latency benchmarking, overfitting/imbalance diagnosis, and 5 robot vision cases.',
+    subtitleId:
+      'IoU, kurva PR, mAP, benchmark latency, diagnosis overfitting/imbalance, dan 5 kasus robot visi.',
+    icon: 'ScanSearch',
+    accentColor: 'orange',
+  },
 ]
 
 const ANDREW_NG_CHAPTERS = [
@@ -178,6 +234,62 @@ const ANDREW_NG_CHAPTERS = [
     slug: 'dl-part-5-sequence-models',
     titleOverride: 'Part 5: Sequence Models (RNN, LSTM & Attention)',
     difficulty: 'Advanced',
+  },
+]
+
+const DL_HANDBOOK_CHAPTERS = [
+  {
+    relPath: '01-foundations.md',
+    slug: 'dlh-foundations',
+    difficulty: 'Beginner',
+  },
+  {
+    relPath: '02-architectures.md',
+    slug: 'dlh-architectures',
+    difficulty: 'Beginner',
+  },
+  {
+    relPath: '03-frameworks.md',
+    slug: 'dlh-frameworks',
+    difficulty: 'Beginner',
+  },
+  {
+    relPath: '04-computer-vision.md',
+    slug: 'dlh-computer-vision',
+    difficulty: 'Intermediate',
+  },
+  {
+    relPath: '05-nlp.md',
+    slug: 'dlh-nlp',
+    difficulty: 'Intermediate',
+  },
+  {
+    relPath: '06-best-practices.md',
+    slug: 'dlh-best-practices',
+    difficulty: 'Intermediate',
+  },
+]
+
+const CV_DETECTION_CHAPTERS = [
+  {
+    relPath: '01-detection-metrics.md',
+    slug: 'cv-detection-metrics',
+    difficulty: 'Intermediate',
+  },
+  {
+    relPath: '02-inference-benchmarking.md',
+    slug: 'cv-inference-benchmarking',
+    difficulty: 'Intermediate',
+  },
+  {
+    relPath: '03-diagnosis-regularization.md',
+    slug: 'cv-diagnosis-regularization',
+    difficulty: 'Intermediate',
+  },
+  {
+    relPath: '04-diagnostic-mini-cases.md',
+    slug: 'cv-diagnostic-mini-cases',
+    difficulty: 'Intermediate',
   },
 ]
 
@@ -689,6 +801,74 @@ function ingestAndrewNgNotes(copiedAssets, missingAssets) {
   })
 }
 
+function ingestCuratedCourse({
+  contentRoot,
+  sourceDirName,
+  courseId,
+  trackId,
+  chapters,
+  fallbackExcerpt,
+  copiedAssets,
+  missingAssets,
+}) {
+  if (!fs.existsSync(contentRoot)) {
+    console.warn(`[content] ${sourceDirName} directory not found, skipping.`)
+    return []
+  }
+
+  const pathToSlug = new Map()
+  for (const ch of chapters) {
+    pathToSlug.set(ch.relPath, ch.slug)
+  }
+
+  const repoBaseUrl = 'https://github.com/youngIcom/openforge-academy'
+
+  return chapters.map((ch, idx) => {
+    const diskPath = path.join(contentRoot, ch.relPath)
+    if (!fs.existsSync(diskPath)) {
+      throw new Error(`Missing ${sourceDirName} file: ${ch.relPath}`)
+    }
+    const rawMarkdown = fs.readFileSync(diskPath, 'utf8')
+    const title = ch.titleOverride || extractTitle(rawMarkdown, ch.relPath)
+    const excerpt = extractExcerpt(rawMarkdown, fallbackExcerpt)
+    const bodyWithoutTopH1 = stripLeadingH1(rawMarkdown)
+    const transformedMarkdown = transformMarkdown({
+      markdown: bodyWithoutTopH1,
+      contentRoot,
+      repoBaseUrl,
+      relFilePath: ch.relPath,
+      pathToSlug,
+      githubBlobPrefix: null,
+      copiedAssets,
+      missingAssets,
+    })
+    const headings = extractHeadings(transformedMarkdown)
+    const wordCount = countWords(rawMarkdown)
+    const readingMinutes = Math.max(3, Math.round(wordCount / 220))
+
+    return {
+      slug: ch.slug,
+      title,
+      courseId,
+      trackId,
+      relFilePath: ch.relPath,
+      contentRoot,
+      repoBaseUrl,
+      githubBlobPrefix: null,
+      pathToSlug,
+      sourcePath: `${sourceDirName}/${ch.relPath}`,
+      sourceUrl: `${repoBaseUrl}/blob/main/${sourceDirName}/${ch.relPath}`,
+      sourceIndex: idx,
+      excerpt,
+      difficulty: ch.difficulty,
+      wordCount,
+      readingMinutes,
+      headings,
+      markdown: transformedMarkdown,
+    }
+  })
+}
+
 function main() {
   fs.rmSync(GENERATED_DIR, { recursive: true, force: true })
   fs.rmSync(LESSONS_OUT_DIR, { recursive: true, force: true })
@@ -702,8 +882,28 @@ function main() {
 
   const mlEngLessons = ingestMlEngineering(copiedAssets, missingAssets)
   const andrewNgLessons = ingestAndrewNgNotes(copiedAssets, missingAssets)
+  const dlHandbookLessons = ingestCuratedCourse({
+    contentRoot: DL_HANDBOOK_ROOT,
+    sourceDirName: 'practical-deep-learning',
+    courseId: 'practical-deep-learning',
+    trackId: 'dl-handbook',
+    chapters: DL_HANDBOOK_CHAPTERS,
+    fallbackExcerpt: 'Practical deep learning foundations, models, frameworks, vision, NLP, and tuning.',
+    copiedAssets,
+    missingAssets,
+  })
+  const cvDetectionLessons = ingestCuratedCourse({
+    contentRoot: CV_DETECTION_ROOT,
+    sourceDirName: 'cv-object-detection',
+    courseId: 'cv-object-detection',
+    trackId: 'cv-detection-eval',
+    chapters: CV_DETECTION_CHAPTERS,
+    fallbackExcerpt: 'Object detection evaluation metrics, benchmarking, diagnosis, and real-world mini cases.',
+    copiedAssets,
+    missingAssets,
+  })
 
-  const courseGroups = [andrewNgLessons, mlEngLessons]
+  const courseGroups = [andrewNgLessons, mlEngLessons, dlHandbookLessons, cvDetectionLessons]
   const allLessons = []
   let globalOrder = 0
   let translatedLessonsId = 0
